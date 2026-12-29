@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub struct SdpField {
   kind : Byte
   value : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SdpField::new(kind~ : Byte, value~ : String) -> SdpField raise SdpError {
@@ -31,10 +32,11 @@ fn SdpField::marshal(self : SdpField) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct SdpAttribute {
   key : String
   value : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SdpAttribute::new(
@@ -110,6 +112,7 @@ fn space_tokens(value : String) -> Array[String] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct MediaDescription {
   media_kind : String
   port : UInt16
@@ -117,7 +120,7 @@ pub struct MediaDescription {
   protocol : String
   formats : Array[String]
   fields : Array[SdpField]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MediaDescription::new(
@@ -279,10 +282,11 @@ pub fn MediaDescription::attribute(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct SdpDocument {
   session_fields : Array[SdpField]
   media_descriptions : Array[MediaDescription]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SdpDocument::new(

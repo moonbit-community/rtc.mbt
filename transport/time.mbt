@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TimeError {
   NegativeMonotonicTime(Int64)
   NegativeDuration(Int64)
   TimeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct Duration(Int64) derive(Debug, Eq, Compare)
+#derive(Debug, Eq, Compare)
+pub struct Duration(Int64)
 
 ///|
 pub fn Duration::milliseconds(value : Int64) -> Duration raise TimeError {
@@ -27,7 +29,8 @@ pub fn Duration::as_milliseconds(self : Duration) -> Int64 {
 }
 
 ///|
-pub struct Instant(Int64) derive(Debug, Eq, Compare)
+#derive(Debug, Eq, Compare)
+pub struct Instant(Int64)
 
 ///|
 pub fn Instant::from_milliseconds(value : Int64) -> Instant raise TimeError {
@@ -67,7 +70,8 @@ pub fn Instant::saturating_duration_since(
 }
 
 ///|
-pub struct WallTime(Int64) derive(Debug, Eq, Compare)
+#derive(Debug, Eq, Compare)
+pub struct WallTime(Int64)
 
 ///|
 pub fn WallTime::from_unix_nanoseconds(value : Int64) -> WallTime {
@@ -80,10 +84,11 @@ pub fn WallTime::as_unix_nanoseconds(self : WallTime) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ClockSample {
   monotonic : Instant
   wall : WallTime
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ClockSample::new(monotonic~ : Instant, wall~ : WallTime) -> ClockSample {

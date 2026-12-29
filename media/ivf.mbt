@@ -57,11 +57,12 @@ fn media_write_u64_le(output : Array[Byte], value : UInt64) -> Unit {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IvfCodec {
   Vp8
   Vp9
   Av1
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IvfCodec::fourcc(self : IvfCodec) -> Bytes {
@@ -83,6 +84,7 @@ pub fn IvfCodec::from_fourcc(value : Bytes) -> IvfCodec raise MediaError {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct IvfHeader {
   codec : IvfCodec
   width : UInt16
@@ -90,7 +92,7 @@ pub(all) struct IvfHeader {
   timebase_denominator : UInt32
   timebase_numerator : UInt32
   num_frames : UInt32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IvfHeader::new(
@@ -148,10 +150,11 @@ pub fn IvfHeader::num_frames(self : IvfHeader) -> UInt32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct IvfFrame {
   data : Bytes
   timestamp : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IvfFrame::new(data~ : Bytes, timestamp~ : UInt64) -> IvfFrame {

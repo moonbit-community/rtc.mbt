@@ -158,7 +158,7 @@ fn decode_name(data : Bytes, start : Int32) -> (String, Int32) raise MdnsError {
       raise InvalidPacket("invalid DNS label length")
     }
     let label = @utf8.decode(data[cursor:cursor + label_length]) catch {
-      Malformed(_) => raise InvalidPacket("DNS label is not valid UTF-8")
+      _ => raise InvalidPacket("DNS label is not valid UTF-8")
     }
     if label.contains(".") {
       raise InvalidPacket("DNS label contains a dot")

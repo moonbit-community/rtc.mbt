@@ -1,26 +1,30 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror InterceptorError {
   InvalidConfiguration(String)
   PipelineFailed(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Direction {
   Inbound
   Outbound
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Packet {
   Rtp(@rtp.Packet)
   Rtcp(@rtcp.Packet)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Context {
   direction : Direction
   stream_id : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Context::new(direction~ : Direction, stream_id? : String) -> Context {

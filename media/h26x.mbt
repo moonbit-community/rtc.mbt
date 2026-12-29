@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum H26xCodec {
   Avc
   Hevc
-} derive(Debug, Eq)
+}
 
 ///|
 fn h26x_payload_codec(codec : H26xCodec) -> @rtp.PayloadCodec {
@@ -56,6 +57,7 @@ fn h26x_annexb_ranges(data : Bytes) -> Array[(Int32, Int32)] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct H26xNal {
   codec : H26xCodec
   unit_type : Byte
@@ -63,7 +65,7 @@ pub(all) struct H26xNal {
   layer_id : Byte
   temporal_id_plus_one : Byte
   data : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn h26x_nal(codec : H26xCodec, data : Bytes) -> H26xNal raise MediaError {

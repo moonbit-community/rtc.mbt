@@ -41,6 +41,7 @@ pub extend Duration with Debug::{to_repr}
 ///|
 #deprecated
 #doc(hidden)
+#warnings("-deprecated")
 pub extend Duration with Compare::{op_lt, op_le, op_ge, compare, op_gt}
 
 ///|
@@ -76,6 +77,7 @@ pub extend Instant with Debug::{to_repr}
 ///|
 #deprecated
 #doc(hidden)
+#warnings("-deprecated")
 pub extend Instant with Compare::{op_lt, op_le, op_ge, compare, op_gt}
 
 ///|
@@ -186,6 +188,7 @@ pub extend WallTime with Debug::{to_repr}
 ///|
 #deprecated
 #doc(hidden)
+#warnings("-deprecated")
 pub extend WallTime with Compare::{op_lt, op_le, op_ge, compare, op_gt}
 
 ///|

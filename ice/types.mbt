@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror IceError {
   InvalidCandidate(String)
   InvalidCredentials
@@ -9,49 +10,56 @@ pub(all) suberror IceError {
   Stun(@stun.StunError)
   Turn(@turn.TurnError)
   Mdns(@mdns.MdnsError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CandidateType {
   Host
   ServerReflexive
   PeerReflexive
   Relay
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IceTransportPolicy {
   All
   Relay
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IceRole {
   Controlling
   Controlled
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TcpCandidateType {
   Active
   Passive
   SimultaneousOpen
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CandidateAddress {
   IpAddress(@transport.IpAddress)
   MdnsName(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IceGatheringState {
   New
   Gathering
   Complete
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IceConnectionState {
   New
   Checking
@@ -60,24 +68,27 @@ pub(all) enum IceConnectionState {
   Disconnected
   Failed
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SrflxGatheringState {
   SrflxNew
   SrflxGathering
   SrflxComplete
   SrflxFailed
   SrflxClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SrflxEvent {
   ServerReflexiveCandidate(IceCandidate)
   SrflxStateChanged(SrflxGatheringState)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct IceCandidate {
   foundation : String
   component : UInt16
@@ -90,4 +101,4 @@ pub struct IceCandidate {
   related_port : UInt16?
   tcp_type : TcpCandidateType?
   extensions : Array[(String, String)]
-} derive(Debug, Eq)
+}

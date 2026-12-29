@@ -1,34 +1,38 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MediaError {
   InvalidCodec(String)
   InvalidTrack(String)
   InvalidMedia(String)
   EndOfStream
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum MediaKind {
   Audio
   Video
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransceiverDirection {
   SendRecv
   SendOnly
   RecvOnly
   Inactive
   Stopped
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct CodecCapability {
   mime_type : String
   clock_rate : UInt32
   channels : UInt16
   fmtp : String
   rtcp_feedback : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CodecCapability::new(
@@ -95,12 +99,13 @@ pub fn CodecCapability::rtcp_feedback(self : CodecCapability) -> Array[String] {
 }
 
 ///|
+#derive(Debug)
 pub struct MediaTrack {
   id : String
   stream_id : String
   kind : MediaKind
   codec : CodecCapability
-} derive(Debug)
+}
 
 ///|
 pub fn MediaTrack::new(
@@ -133,6 +138,7 @@ pub fn MediaTrack::codec(self : MediaTrack) -> CodecCapability {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpEncodingParameters {
   ssrc : UInt32?
   payload_type : Byte?
@@ -143,7 +149,7 @@ pub(all) struct RtpEncodingParameters {
   max_bitrate : UInt64?
   scale_resolution_down_by : Double?
   scalability_mode : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpEncodingParameters::new(
@@ -199,10 +205,11 @@ pub fn RtpEncodingParameters::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RtpParameters {
   codec : CodecCapability
   encodings : Array[RtpEncodingParameters]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpParameters::new(
@@ -247,11 +254,12 @@ pub fn RtpParameters::encodings(
 }
 
 ///|
+#derive(Debug)
 pub struct RtpSender {
   kind : MediaKind
   mut track : MediaTrack?
   mut parameters : RtpParameters?
-} derive(Debug)
+}
 
 ///|
 pub fn RtpSender::new(kind~ : MediaKind) -> RtpSender {
@@ -294,11 +302,12 @@ pub fn RtpSender::set_parameters(
 }
 
 ///|
+#derive(Debug)
 pub struct RtpReceiver {
   kind : MediaKind
   mut track : MediaTrack?
   mut parameters : RtpParameters?
-} derive(Debug)
+}
 
 ///|
 pub fn RtpReceiver::new(kind~ : MediaKind) -> RtpReceiver {
@@ -341,6 +350,7 @@ pub fn RtpReceiver::set_parameters(
 }
 
 ///|
+#derive(Debug)
 pub struct RtpTransceiver {
   mut mid : String?
   kind : MediaKind
@@ -348,7 +358,7 @@ pub struct RtpTransceiver {
   mut current_direction : TransceiverDirection?
   sender : RtpSender
   receiver : RtpReceiver
-} derive(Debug)
+}
 
 ///|
 pub fn RtpTransceiver::new(

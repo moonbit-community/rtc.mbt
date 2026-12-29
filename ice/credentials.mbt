@@ -8,10 +8,11 @@ fn is_ice_character(value : UInt16) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct IceCredentials {
   username_fragment : String
   password : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IceCredentials::new(

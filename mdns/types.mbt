@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MdnsError {
   InvalidName(String)
   InvalidPacket(String)
@@ -6,43 +7,49 @@ pub(all) suberror MdnsError {
   NameConflict(String)
   UnsupportedMode
   Time(@transport.TimeError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Mode {
   QueryOnly
   QueryAndGather
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Query {
   name : String
   now : @transport.Instant
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Resolution {
   name : String
   addresses : Array[@transport.IpAddress]
   expires_at : @transport.Instant
-} derive(Debug, Eq)
+}
 
 ///|
-pub(all) struct QueryId(UInt64) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub(all) struct QueryId(UInt64)
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum MdnsEvent {
   Resolved(QueryId, Resolution)
   TimedOut(QueryId)
   Cancelled(QueryId)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct OutboundQuery {
   query_id : QueryId
   destination : @transport.SocketAddress
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OutboundQuery::query_id(self : OutboundQuery) -> QueryId {

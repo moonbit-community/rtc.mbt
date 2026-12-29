@@ -3,7 +3,7 @@ priv enum RecordCipherMode {
   AeadCipher(
     algorithm~ : @crypto.AeadAlgorithm,
     tag_length~ : Int32,
-    explicit_nonce~ : Bool
+    explicit_nonce~ : Bool,
   )
   CbcCipher
 }

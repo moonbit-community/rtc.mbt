@@ -1,0 +1,54 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if @fs.exists(dir.join(@path.Path("interop/chromium")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  fail("could not locate repository root containing interop/chromium")
+}
+
+///|
+fn main {
+  try {
+    let repo_root = find_repo_root()
+    let prefix = @path.Path(repo_root)
+      .join(@path.Path("interop/chromium"))
+      .to_string()
+    let result = @process.run(
+      "npm",
+      ["test", "--prefix", prefix],
+      inherit_env=true,
+      stdin=Inherit,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=fn(_) { true },
+    )
+    if result.exit_code != 0 {
+      @env.exit(result.exit_code)
+    }
+  } catch {
+    err => {
+      @stdio.stderr.text.write("error: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}

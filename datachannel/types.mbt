@@ -1,27 +1,31 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DataChannelError {
   InvalidConfiguration(String)
   ProtocolViolation(String)
   BufferFull
   Sctp(@sctp.SctpError)
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DataChannelState {
   Connecting
   Open
   Closing
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DataChannelMessage {
   Text(String)
   Binary(Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DataChannelConfig {
   label : String
   protocol : String
@@ -30,7 +34,7 @@ pub struct DataChannelConfig {
   negotiated : Bool
   id : @sctp.StreamId?
   priority : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DataChannelConfig::new(
@@ -103,6 +107,7 @@ pub fn DataChannelConfig::priority(self : DataChannelConfig) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DataChannel {
   mut id : @sctp.StreamId
   label : String
@@ -112,7 +117,7 @@ pub struct DataChannel {
   negotiated : Bool
   priority : UInt16
   mut state : DataChannelState
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DataChannel::new(
@@ -177,12 +182,14 @@ pub fn DataChannel::priority(self : DataChannel) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum StreamRole {
   DtlsClient
   DtlsServer
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ChannelType {
   ReliableChannel
   ReliableUnorderedChannel
@@ -190,16 +197,17 @@ pub(all) enum ChannelType {
   PartialReliableRetransmitUnorderedChannel
   PartialReliableTimedChannel
   PartialReliableTimedUnorderedChannel
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DcepOpen {
   channel_type : ChannelType
   priority : UInt16
   reliability_parameter : UInt32
   label : String
   protocol : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DcepOpen::new(
@@ -245,19 +253,21 @@ pub fn DcepOpen::protocol(self : DcepOpen) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DcepMessage {
   Open(DcepOpen)
   Acknowledgement
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PayloadProtocolIdentifier {
   Dcep
   StringPayload
   BinaryPayload
   StringEmptyPayload
   BinaryEmptyPayload
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PayloadProtocolIdentifier::code(
@@ -273,15 +283,17 @@ pub fn PayloadProtocolIdentifier::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DataChannelEvent {
   Opened(DataChannel)
   MessageReceived(@sctp.StreamId, DataChannelMessage)
   ClosedEvent(@sctp.StreamId)
   BufferedAmountLowEvent(@sctp.StreamId)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DataChannelCommand {
   SendSctp(@sctp.Message, @sctp.Reliability)
   ResetSctpStream(@sctp.StreamId)
-} derive(Debug, Eq)
+}

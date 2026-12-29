@@ -1,0 +1,146 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/signal",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if @fs.exists(dir.join(@path.Path("interop/coturn/image.txt")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  fail("could not locate repository root containing interop/coturn/image.txt")
+}
+
+///|
+fn make_container_name() -> String {
+  let suffix = match @env.rand(4) {
+    Some(bytes) => {
+      let mut n = 0U
+      for b in bytes {
+        n = (n << 8) | b.to_uint()
+      }
+      n.to_string()
+    }
+    None => @env.now().to_string()
+  }
+  "rtc-mbt-coturn-\{suffix}"
+}
+
+///|
+fn main {
+  @signal.set_global_cancellation_signals([@signal.SIGINT, @signal.SIGTERM])
+  let mut exit_code = 0
+  try {
+    let repo_root = find_repo_root()
+    let image_path = @path.Path(repo_root)
+      .join(@path.Path("interop/coturn/image.txt"))
+      .to_string()
+    let image = @fs.read_text(image_path).trim().to_owned()
+    let container_name = make_container_name()
+    let runner_temp = match @env.get_env_var("RUNNER_TEMP") {
+      Some(value) if value != "" => value
+      _ => "/tmp"
+    }
+    let log_path = @path.Path(runner_temp)
+      .join(@path.Path("rtc-mbt-coturn.log"))
+      .to_string()
+
+    @async.with_task_group(group => {
+      group.add_defer(() => {
+        @async.protect_from_cancel(() => {
+          ignore(
+            @process.run(
+              "docker",
+              ["logs", container_name],
+              inherit_env=true,
+              stdin=Empty,
+              stdout=ToFile(log_path),
+              stderr=DuplicateStdout,
+              accepted_exit_code=_ => true,
+            ),
+          )
+        }) catch {
+          _ => ()
+        }
+        @async.protect_from_cancel(() => {
+          ignore(
+            @process.run(
+              "docker",
+              ["rm", "--force", container_name],
+              inherit_env=true,
+              stdin=Empty,
+              stdout=Discard,
+              stderr=Discard,
+              accepted_exit_code=_ => true,
+            ),
+          )
+        }) catch {
+          _ => ()
+        }
+      })
+
+      let start = @process.run(
+        "docker",
+        [
+          "run", "--detach", "--network", "host", "--name", container_name, image,
+          "-n", "--log-file=stdout", "--simple-log", "--listening-ip=127.0.0.1",
+          "--relay-ip=127.0.0.1", "--listening-port=3478", "--min-port=49160", "--max-port=49180",
+          "--lt-cred-mech", "--user=rtc:rtc-pass", "--realm=rtc.test", "--fingerprint",
+          "--allow-loopback-peers", "--cli-password=rtc-cli-test-password", "--no-tls",
+          "--no-dtls", "--no-multicast-peers",
+        ],
+        inherit_env=true,
+        stdin=Empty,
+        stdout=Discard,
+        stderr=Inherit,
+        accepted_exit_code=fn(_) { true },
+      )
+      if start.exit_code != 0 {
+        exit_code = start.exit_code
+        return
+      }
+
+      @async.sleep(1000)
+
+      let run_result = @process.run(
+        "moon",
+        [
+          "run", "interop/coturn", "--target", "native", "--", "127.0.0.1", "3478",
+          "rtc", "rtc-pass",
+        ],
+        cwd=repo_root,
+        inherit_env=true,
+        stdin=Inherit,
+        stdout=Inherit,
+        stderr=Inherit,
+        accepted_exit_code=fn(_) { true },
+      )
+      exit_code = run_result.exit_code
+    })
+  } catch {
+    err => {
+      @stdio.stderr.text.write("error: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+  if exit_code != 0 {
+    @env.exit(exit_code)
+  }
+}

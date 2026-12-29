@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RtcpError {
   InvalidPacket(String)
   InvalidCompoundPacket(String)
   PacketTooLarge(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Packet {
   SenderReport(Bytes)
   ReceiverReport(Bytes)
@@ -16,9 +18,10 @@ pub(all) enum Packet {
   PayloadFeedback(Bytes)
   ExtendedReport(Bytes)
   Unknown(Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ReceptionReport {
   ssrc : UInt32
   fraction_lost : Byte
@@ -27,7 +30,7 @@ pub(all) struct ReceptionReport {
   jitter : UInt32
   last_sender_report : UInt32
   delay_since_last_sender_report : UInt32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReceptionReport::new(
@@ -93,6 +96,7 @@ pub fn ReceptionReport::delay_since_last_sender_report(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct SenderReportPacket {
   sender_ssrc : UInt32
   ntp_timestamp : UInt64
@@ -101,7 +105,7 @@ pub(all) struct SenderReportPacket {
   octet_count : UInt32
   reports : Array[ReceptionReport]
   profile_extensions : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SenderReportPacket::new(
@@ -131,11 +135,12 @@ pub fn SenderReportPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ReceiverReportPacket {
   sender_ssrc : UInt32
   reports : Array[ReceptionReport]
   profile_extensions : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReceiverReportPacket::new(
@@ -153,6 +158,7 @@ pub fn ReceiverReportPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SourceDescriptionType {
   Cname
   Name
@@ -163,13 +169,14 @@ pub(all) enum SourceDescriptionType {
   Note
   Private
   Unknown(Byte)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct SourceDescriptionItem {
   item_type : SourceDescriptionType
   value : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SourceDescriptionItem::new(
@@ -183,10 +190,11 @@ pub fn SourceDescriptionItem::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct SourceDescriptionChunk {
   source : UInt32
   items : Array[SourceDescriptionItem]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SourceDescriptionChunk::new(
@@ -197,9 +205,10 @@ pub fn SourceDescriptionChunk::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct SourceDescriptionPacket {
   chunks : Array[SourceDescriptionChunk]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SourceDescriptionPacket::new(
@@ -212,10 +221,11 @@ pub fn SourceDescriptionPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct GoodbyePacket {
   sources : Array[UInt32]
   reason : Bytes?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GoodbyePacket::new(
@@ -234,12 +244,13 @@ pub fn GoodbyePacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ApplicationDefinedPacket {
   subtype : Byte
   ssrc : UInt32
   name : Bytes
   data : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ApplicationDefinedPacket::new(
@@ -261,10 +272,11 @@ pub fn ApplicationDefinedPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct NackPair {
   packet_id : UInt16
   lost_packets : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn NackPair::new(
@@ -286,11 +298,12 @@ pub fn NackPair::lost_sequence_numbers(self : NackPair) -> Array[UInt16] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct TransportLayerNackPacket {
   sender_ssrc : UInt32
   media_ssrc : UInt32
   nacks : Array[NackPair]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TransportLayerNackPacket::new(
@@ -302,14 +315,16 @@ pub fn TransportLayerNackPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransportWideStatus {
   PacketNotReceived
   PacketReceivedSmallDelta(Int32)
   PacketReceivedLargeDelta(Int32)
   PacketReceivedWithoutDelta
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct TransportWideCcPacket {
   sender_ssrc : UInt32
   media_ssrc : UInt32
@@ -317,7 +332,7 @@ pub(all) struct TransportWideCcPacket {
   reference_time : UInt32
   feedback_packet_count : Byte
   statuses : Array[TransportWideStatus]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TransportWideCcPacket::new(
@@ -358,10 +373,11 @@ pub fn TransportWideCcPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct PictureLossIndicationPacket {
   sender_ssrc : UInt32
   media_ssrc : UInt32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PictureLossIndicationPacket::new(
@@ -372,17 +388,19 @@ pub fn PictureLossIndicationPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct FullIntraRequestEntry {
   ssrc : UInt32
   sequence_number : Byte
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct FullIntraRequestPacket {
   sender_ssrc : UInt32
   media_ssrc : UInt32
   entries : Array[FullIntraRequestEntry]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FullIntraRequestPacket::new(
@@ -394,11 +412,12 @@ pub fn FullIntraRequestPacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ReceiverEstimatedMaximumBitratePacket {
   sender_ssrc : UInt32
   bitrate : UInt64
   ssrcs : Array[UInt32]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReceiverEstimatedMaximumBitratePacket::new(
@@ -413,11 +432,12 @@ pub fn ReceiverEstimatedMaximumBitratePacket::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ExtendedReportBlock {
   block_type : Byte
   type_specific : Byte
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExtendedReportBlock::new(
@@ -432,10 +452,11 @@ pub fn ExtendedReportBlock::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ExtendedReportPacket {
   sender_ssrc : UInt32
   blocks : Array[ExtendedReportBlock]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExtendedReportPacket::new(

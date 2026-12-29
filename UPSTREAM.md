@@ -45,7 +45,7 @@ fixed external Rust, Chromium, or coturn gates.
 
 ## External interoperability
 
-`scripts/test-rust-interop` uses the independently compiled Rust `webrtc`
+`moon run --target native scripts/test-rust-interop.mbtx` uses the independently compiled Rust `webrtc`
 0.14.0 peer fixed by `interop/rust-peer/Cargo.lock` and Rust 1.90.0. It runs
 six rows:
 
@@ -61,7 +61,7 @@ channel close. The media rows additionally require both audio and video RTP
 to arrive over the negotiated SRTP transport. This gate also covers
 peer-selected DTLS GCM explicit nonces and SCTP simultaneous active open.
 
-`scripts/test-chromium-interop` fixes Playwright `1.61.1`, Chromium revision
+`moon run --target native scripts/test-chromium-interop.mbtx` fixes Playwright `1.61.1`, Chromium revision
 `1228` (`149.0.7827.55`), and runs the equivalent six-row matrix. The
 MoonBit-sending media row requires Chromium inbound-RTP statistics for both
 audio and video; the Chromium-sending row uses live WebAudio and canvas
@@ -74,14 +74,14 @@ The pinned Sans-I/O root crate itself uses an unstable Rust API under the
 available stable toolchain, so it remains an unmodified source oracle rather
 than the executable peer.
 
-`scripts/test-coturn-interop` starts coturn `4.14.0-r0` from the pinned Linux
+`moon run --target native scripts/test-coturn-interop.mbtx` starts coturn `4.14.0-r0` from the pinned Linux
 x86_64 OCI digest, gathers two relay-only candidates against the real server,
 and carries text plus a fragmented binary DataChannel payload through the
 relay. The CI artifact retains the raw coturn log.
 
 ## Acceptance inventory
 
-`scripts/audit-upstream.mjs` verifies:
+`moon run --target native scripts/audit-upstream.mbtx` verifies:
 
 - 1,174 valid Rust tests (`1,072 #[test]` and `102 #[tokio::test]`);
 - two commented TODO tests;

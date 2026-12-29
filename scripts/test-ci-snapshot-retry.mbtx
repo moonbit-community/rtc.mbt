@@ -1,0 +1,406 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Exercise the actual pre-checkout APT step with mocked commands, without network.
+
+///|
+priv struct AptCall {
+  command : String
+  status : Int32
+  frontend : String
+  args : Array[String]
+}
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if @fs.exists(dir.join(@path.Path(".github/workflows/ci.yml")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  fail("could not locate repository root containing .github/workflows/ci.yml")
+}
+
+///|
+async fn install_step(workflow_path : String) -> String {
+  let content = @fs.read_text(workflow_path)
+  let lines = split_lines(content)
+  let target = "      - name: Install dependencies from the pinned Ubuntu snapshot"
+  let mut start = -1
+  for i, line in lines {
+    if line == target {
+      start = i
+      break
+    }
+  }
+  if start < 0 {
+    fail("could not find pinned Ubuntu snapshot install step in workflow")
+  }
+  if start + 1 >= lines.length() || lines[start + 1] != "        run: |" {
+    fail("expected '        run: |' after install step name")
+  }
+  let body : Array[String] = []
+  for i in (start + 2)..<lines.length() {
+    let line = lines[i]
+    if line != "" && !line.has_prefix("          ") {
+      break
+    }
+    if line.length() >= 10 {
+      body.push(line[10:].to_owned())
+    } else {
+      body.push("")
+    }
+  }
+  body.join("\n")
+}
+
+///|
+fn split_lines(text : String) -> Array[String] {
+  if text == "" {
+    return []
+  }
+  let stripped = if text.has_suffix("\r\n") {
+    text[:text.length() - 2]
+  } else if text.has_suffix("\n") {
+    text[:text.length() - 1]
+  } else {
+    text[:]
+  }
+  let lines : Array[String] = []
+  for part in stripped.split("\n") {
+    let s = part.to_owned()
+    if s.has_suffix("\r") {
+      lines.push(s[:s.length() - 1].to_owned())
+    } else {
+      lines.push(s)
+    }
+  }
+  lines
+}
+
+///|
+fn mock_apt_script() -> String {
+  let script =
+    #|#!/bin/bash
+    #|set -eu
+    #|command="install"
+    #|for arg in "$@"; do
+    #|  if [ "$arg" = "update" ]; then
+    #|    command="update"
+    #|    break
+    #|  fi
+    #|done
+    #|count_file="${APT_STATE_DIR}/${command}.count"
+    #|attempt=0
+    #|if [ -f "$count_file" ]; then
+    #|  read -r attempt < "$count_file"
+    #|fi
+    #|printf '%s\n' "$((attempt + 1))" > "$count_file"
+    #|if [ "$command" = "update" ]; then
+    #|  raw_statuses="$UPDATE_STATUSES"
+    #|else
+    #|  raw_statuses="$INSTALL_STATUSES"
+    #|fi
+    #|old_ifs="$IFS"
+    #|IFS=','
+    #|set -f
+    #|# shellcheck disable=SC2206
+    #|statuses=($raw_statuses)
+    #|set +f
+    #|IFS="$old_ifs"
+    #|idx=$attempt
+    #|last=$(( ${#statuses[@]} - 1 ))
+    #|if [ "$idx" -gt "$last" ]; then
+    #|  idx=$last
+    #|fi
+    #|status="${statuses[$idx]}"
+    #|{
+    #|  printf 'CALL\t%s\t%s\t%s\n' "$command" "$status" "${DEBIAN_FRONTEND:-}"
+    #|  for arg in "$@"; do
+    #|    printf 'ARG\t%s\n' "$arg"
+    #|  done
+    #|  printf 'END\n'
+    #|} >> "$APT_LOG"
+    #|exit "$status"
+    #|
+  script
+}
+
+///|
+fn mock_sleep_script() -> String {
+  let script =
+    #|#!/bin/bash
+    #|printf "%s\n" "$1" >> "$SLEEP_LOG"
+    #|
+  script
+}
+
+///|
+fn parse_apt_calls(text : String) -> Array[AptCall] raise {
+  let calls : Array[AptCall] = []
+  let lines = split_lines(text)
+  let mut current : AptCall? = None
+  for line in lines {
+    if line.has_prefix("CALL\t") {
+      let rest = line[5:].to_owned()
+      let parts = rest.split("\t").map(v => v.to_owned()).collect()
+      if parts.length() != 3 {
+        fail("malformed CALL record: \{line}")
+      }
+      let status = @string.parse_int(parts[1])
+      current = Some({
+        command: parts[0],
+        status,
+        frontend: parts[2],
+        args: [],
+      })
+    } else if line.has_prefix("ARG\t") {
+      match current {
+        Some(call) => call.args.push(line[4:].to_owned())
+        None => fail("unexpected ARG record without CALL")
+      }
+    } else if line == "END" {
+      match current {
+        Some(call) => {
+          calls.push(call)
+          current = None
+        }
+        None => fail("unexpected END record without CALL")
+      }
+    }
+  }
+  calls
+}
+
+///|
+fn count_occurrences(haystack : String, needle : String) -> Int32 {
+  if needle == "" {
+    return 0
+  }
+  let mut count = 0
+  let mut rest = haystack[:]
+  while true {
+    match rest.find(needle) {
+      Some(idx) => {
+        count += 1
+        rest = rest[idx + needle.length():]
+      }
+      None => break
+    }
+  }
+  count
+}
+
+///|
+fn join_ints(values : Array[Int32]) -> String {
+  values.map(fn(v) { v.to_string() }).join(",")
+}
+
+///|
+async fn run_case(
+  name : String,
+  step_script : String,
+  update : Array[Int32],
+  install : Array[Int32],
+  expected_status : Int32,
+  expected_waits : Array[Int32],
+) -> Unit {
+  let tmp = @fs.tmpdir(prefix="rtc-snapshot-retry-")
+  @async.with_task_group(group => {
+    group.add_defer(() => {
+      @fs.remove(tmp, recursive=true, allow_missing=true) catch {
+        _ => ()
+      }
+    })
+    let root = @path.Path(tmp)
+    let apt_path = root.join(@path.Path("apt-get")).to_string()
+    @fs.write_text(apt_path, mock_apt_script(), create_mode=CreateOrTruncate)
+    @fs.chmod(apt_path, 0o755)
+
+    let sleep_path = root.join(@path.Path("sleep")).to_string()
+    @fs.write_text(
+      sleep_path,
+      mock_sleep_script(),
+      create_mode=CreateOrTruncate,
+    )
+    @fs.chmod(sleep_path, 0o755)
+
+    let existing_path = @env.get_env_var("PATH").unwrap_or("")
+    let calls_log = root.join(@path.Path("calls.log")).to_string()
+    let waits_log = root.join(@path.Path("waits.txt")).to_string()
+    let sources_list = root.join(@path.Path("sources.list")).to_string()
+
+    let extra_env : Map[String, String] = {
+      "PATH": "\{tmp}:\{existing_path}",
+      "APT_LOG": calls_log,
+      "APT_STATE_DIR": tmp,
+      "SLEEP_LOG": waits_log,
+      "UPDATE_STATUSES": join_ints(update),
+      "INSTALL_STATUSES": join_ints(install),
+      "UBUNTU_SNAPSHOT": "20260702T000000Z",
+      "OPENSSL_PACKAGE_VERSION": "3.0.2-0ubuntu1.25",
+    }
+
+    let script = step_script.replace_all(
+      old="/etc/apt/rtc-snapshot.list",
+      new=sources_list,
+    )
+
+    let result = @process.run(
+      "bash",
+      ["-e", "-u", "-o", "pipefail", "-c", script],
+      extra_env~,
+      inherit_env=true,
+      stdin=Empty,
+      stdout=Collect,
+      stderr=Collect,
+      accepted_exit_code=fn(_) { true },
+    )
+    let output = result.stdout_text() + result.stderr_text()
+    if result.exit_code != expected_status {
+      fail(
+        "\{name}: expected exit \{expected_status}, got \{result.exit_code}\n\{output}",
+      )
+    }
+
+    let actual_waits = if @fs.exists(waits_log) {
+      split_lines(@fs.read_text(waits_log))
+    } else {
+      []
+    }
+    let expected_wait_strs = expected_waits.map(fn(d) { d.to_string() })
+    if actual_waits != expected_wait_strs {
+      let expected_text = expected_wait_strs.join(", ")
+      let actual_text = actual_waits.join(", ")
+      fail(
+        "\{name}: expected waits [\{expected_text}], got [\{actual_text}]\n\{output}",
+      )
+    }
+
+    let calls = parse_apt_calls(@fs.read_text(calls_log))
+    let checks : Array[(String, Array[Int32])] = [
+      ("update", update),
+      ("install", install),
+    ]
+    for check in checks {
+      let (command, expected_statuses) = check
+      let actual : Array[AptCall] = calls.filter(fn(c) { c.command == command })
+      let actual_statuses = actual.map(fn(c) { c.status })
+      if actual_statuses != expected_statuses {
+        let expected_text = join_ints(expected_statuses)
+        let actual_text = join_ints(actual_statuses)
+        fail(
+          "\{name}: for \{command}, expected statuses [\{expected_text}], got [\{actual_text}]\n\{output}",
+        )
+      }
+      for i, call in actual {
+        let attempt = i + 1
+        if !output.contains("APT attempt \{attempt}/4") {
+          fail(
+            "\{name}: missing 'APT attempt \{attempt}/4' in output\n\{output}",
+          )
+        }
+        if !output.contains("exit \{call.status}") {
+          fail("\{name}: missing 'exit \{call.status}' in output\n\{output}")
+        }
+        for
+          required_arg in [
+            "Acquire::https::Timeout=30", "Acquire::Retries=0", "Acquire::https::CAInfo=/opt/bootstrap-ca.pem",
+          ] {
+          if !call.args.contains(required_arg) {
+            fail(
+              "\{name}: missing arg '\{required_arg}' in \{command} call\n\{output}",
+            )
+          }
+        }
+        if command == "update" {
+          if !call.args.contains("APT::Update::Error-Mode=any") {
+            fail(
+              "\{name}: missing APT::Update::Error-Mode=any in update call\n\{output}",
+            )
+          }
+        } else {
+          if call.frontend != "noninteractive" {
+            fail(
+              "\{name}: expected DEBIAN_FRONTEND=noninteractive, got '\{call.frontend}'",
+            )
+          }
+          for pkg in ["openssl", "libssl3", "libssl-dev"] {
+            let expected_pkg = "\{pkg}=3.0.2-0ubuntu1.25"
+            if !call.args.contains(expected_pkg) {
+              fail(
+                "\{name}: missing package '\{expected_pkg}' in install call\n\{output}",
+              )
+            }
+          }
+        }
+      }
+    }
+
+    let sources = @fs.read_text(sources_list)
+    let snapshot_count = count_occurrences(
+      sources, "https://snapshot.ubuntu.com/ubuntu/20260702T000000Z",
+    )
+    if snapshot_count != 3 {
+      fail(
+        "\{name}: expected 3 snapshot URLs in sources.list, found \{snapshot_count}",
+      )
+    }
+  })
+  println("\{name} ... ok")
+}
+
+///|
+fn main {
+  try {
+    let repo_root = find_repo_root()
+    let workflow = @path.Path(repo_root)
+      .join(@path.Path(".github/workflows/ci.yml"))
+      .to_string()
+    let step_script = install_step(workflow)
+    run_case("test_first_attempt_success", step_script, [0], [0], 0, [])
+    run_case(
+      "test_transient_failures_in_both_commands",
+      step_script,
+      [71, 72, 73, 0],
+      [81, 0],
+      0,
+      [5, 10, 20, 5],
+    )
+    run_case(
+      "test_update_exhausted_skips_install",
+      step_script,
+      [71, 72, 73, 74],
+      [],
+      74,
+      [5, 10, 20],
+    )
+    run_case("test_install_exhausted", step_script, [0], [81, 82, 83, 84], 84, [
+      5, 10, 20,
+    ])
+    println("Ran 4 tests: OK")
+  } catch {
+    err => {
+      @stdio.stderr.text.write("FAIL: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}

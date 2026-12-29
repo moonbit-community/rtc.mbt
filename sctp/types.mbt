@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SctpError {
   InvalidPacket(String)
   ChecksumMismatch
@@ -10,23 +11,26 @@ pub(all) suberror SctpError {
   Time(@transport.TimeError)
   CryptoUnavailable(String)
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Reliability {
   Reliable
   RetransmitCount(UInt16)
   Timed(UInt32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Ordering {
   Ordered
   Unordered
-} derive(Debug, Eq)
+}
 
 ///|
-pub(all) struct StreamId(UInt16) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub(all) struct StreamId(UInt16)
 
 ///|
 pub fn StreamId::value(self : StreamId) -> UInt16 {
@@ -35,12 +39,13 @@ pub fn StreamId::value(self : StreamId) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Message {
   stream : StreamId
   protocol_id : UInt32
   unordered : Bool
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Message::new(
@@ -73,12 +78,14 @@ pub fn Message::payload(self : Message) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AssociationRole {
   Active
   Passive
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AssociationState {
   ClosedState
   CookieWait
@@ -88,26 +95,29 @@ pub(all) enum AssociationState {
   ShutdownSent
   ShutdownReceived
   ShutdownAckSent
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AssociationEvent {
   StateChanged(AssociationState)
   MessageReceived(Message)
   StreamReset(StreamId)
   StreamResetAcknowledged(StreamId)
   BufferedAmountLow(StreamId)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Parameter {
   StateCookieParameter(Bytes)
   SupportedExtensionsParameter(Bytes)
   ForwardTsnSupportedParameter
   UnknownParameter(UInt16, Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct InitChunk {
   acknowledgement : Bool
   initiate_tag : UInt32
@@ -116,7 +126,7 @@ pub struct InitChunk {
   inbound_streams : UInt16
   initial_tsn : UInt32
   parameters : Array[Parameter]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn InitChunk::new(
@@ -181,6 +191,7 @@ pub fn InitChunk::parameters(self : InitChunk) -> Array[Parameter] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DataChunk {
   unordered : Bool
   beginning : Bool
@@ -191,7 +202,7 @@ pub struct DataChunk {
   stream_sequence : UInt16
   protocol_id : UInt32
   user_data : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DataChunk::new(
@@ -259,18 +270,20 @@ pub fn DataChunk::user_data(self : DataChunk) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct GapAckBlock {
   start : UInt16
   end : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SackChunk {
   cumulative_tsn_ack : UInt32
   advertised_receiver_window : UInt32
   gap_ack_blocks : Array[GapAckBlock]
   duplicate_tsns : Array[UInt32]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SackChunk::new(
@@ -303,22 +316,24 @@ pub fn SackChunk::duplicate_tsns(self : SackChunk) -> Array[UInt32] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReconfigParameter {
   OutgoingResetRequest(
     request_sequence~ : UInt32,
     response_sequence~ : UInt32,
     sender_last_tsn~ : UInt32,
-    streams~ : Array[StreamId]
+    streams~ : Array[StreamId],
   )
   ReconfigResponse(request_sequence~ : UInt32, result~ : UInt32)
   UnknownReconfigParameter(UInt16, Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ForwardTsnStream {
   stream : StreamId
   sequence : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ForwardTsnStream::new(
@@ -339,10 +354,11 @@ pub fn ForwardTsnStream::sequence(self : ForwardTsnStream) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ForwardTsn {
   new_cumulative_tsn : UInt32
   streams : Array[ForwardTsnStream]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ForwardTsn::new(
@@ -363,6 +379,7 @@ pub fn ForwardTsn::streams(self : ForwardTsn) -> Array[ForwardTsnStream] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Chunk {
   InitChunkValue(InitChunk)
   DataChunkValue(DataChunk)
@@ -379,15 +396,16 @@ pub(all) enum Chunk {
   ReconfigChunk(Array[ReconfigParameter])
   ForwardTsnChunk(ForwardTsn)
   UnknownChunk(Byte, Byte, Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Packet {
   source_port : UInt16
   destination_port : UInt16
   verification_tag : UInt32
   chunks : Array[Chunk]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Packet::new(

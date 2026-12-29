@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DtlsError {
   InvalidRecord(String)
   InvalidHandshake(String)
@@ -11,16 +12,18 @@ pub(all) suberror DtlsError {
   CryptoUnavailable(String)
   Time(@transport.TimeError)
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Role {
   Auto
   Client
   Server
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum State {
   New
   Connecting
@@ -28,26 +31,29 @@ pub(all) enum State {
   Closing
   Closed
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FingerprintAlgorithm {
   Sha256
   Sha384
   Sha512
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CertificateKeyType {
   EcdsaCertificate
   RsaCertificate
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fingerprint {
   algorithm : FingerprintAlgorithm
   value : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fingerprint::new(
@@ -78,12 +84,13 @@ pub fn Fingerprint::value(self : Fingerprint) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ContentType {
   ChangeCipherSpec
   Alert
   Handshake
   ApplicationData
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ContentType::code(self : ContentType) -> Byte {
@@ -96,10 +103,11 @@ pub fn ContentType::code(self : ContentType) -> Byte {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProtocolVersion {
   Dtls10
   Dtls12
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProtocolVersion::major(_self : ProtocolVersion) -> Byte {
@@ -115,6 +123,7 @@ pub fn ProtocolVersion::minor(self : ProtocolVersion) -> Byte {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CipherSuite {
   EcdheEcdsaAes128Ccm
   EcdheEcdsaAes128Ccm8
@@ -127,7 +136,7 @@ pub(all) enum CipherSuite {
   PskAes128GcmSha256
   EcdheRsaChacha20Poly1305Sha256
   EcdheEcdsaChacha20Poly1305Sha256
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CipherSuite::code(self : CipherSuite) -> UInt16 {
@@ -193,12 +202,13 @@ pub fn CipherSuite::maximum_record_expansion(self : CipherSuite) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SrtpProtectionProfile {
   SrtpAes128CmHmacSha1_80
   SrtpAes128CmHmacSha1_32
   SrtpAeadAes128Gcm
   SrtpAeadAes256Gcm
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SrtpProtectionProfile::aes128_cm_hmac_sha1_80() -> SrtpProtectionProfile {
@@ -231,13 +241,14 @@ pub fn SrtpProtectionProfile::code(self : SrtpProtectionProfile) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RecordHeader {
   content_type : ContentType
   version : ProtocolVersion
   epoch : UInt16
   sequence_number : UInt64
   content_length : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RecordHeader::new(
@@ -279,10 +290,11 @@ pub fn RecordHeader::content_length(self : RecordHeader) -> UInt16 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Record {
   header : RecordHeader
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Record::new(
@@ -318,6 +330,7 @@ pub fn Record::payload(self : Record) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum HandshakeType {
   HelloRequest
   ClientHello
@@ -331,7 +344,7 @@ pub(all) enum HandshakeType {
   ClientKeyExchange
   Finished
   UnknownHandshake(Byte)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandshakeType::code(self : HandshakeType) -> Byte {
@@ -352,13 +365,14 @@ pub fn HandshakeType::code(self : HandshakeType) -> Byte {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct HandshakeFragment {
   handshake_type : HandshakeType
   total_length : UInt32
   message_sequence : UInt16
   fragment_offset : UInt32
   body : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandshakeFragment::new(

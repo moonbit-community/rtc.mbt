@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/stun"
 
 import {
@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror StunError {
   InvalidMessage(String)
   IntegrityFailure
@@ -19,14 +20,15 @@ pub(all) suberror StunError {
   TransactionAlreadyExists
   TransactionNotFound
   CryptoUnavailable(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct Attribute {
   attribute_type : AttributeType
   value : Bytes
   padding : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Attribute::as_network_cost(Self) -> (UInt16, UInt16) raise StunError
 pub fn Attribute::as_text(Self) -> String raise StunError
 pub fn Attribute::as_u32(Self) -> UInt32 raise StunError
@@ -54,6 +56,7 @@ pub fn Attribute::use_candidate() -> Self raise StunError
 pub fn Attribute::username(String) -> Self raise StunError
 pub fn Attribute::value(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AttributeType {
   MappedAddress
   ChangeRequest
@@ -97,17 +100,18 @@ pub(all) enum AttributeType {
   Origin
   NetworkCost
   UnknownAttribute(UInt16)
-} derive(Eq, @debug.Debug)
+}
 pub fn AttributeType::code(Self) -> UInt16
 pub fn AttributeType::from_code(UInt16) -> Self
 pub fn AttributeType::is_comprehension_required(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub struct Message {
   class : MessageClass
   stun_method : Method
   transaction_id : TransactionId
   attributes : Array[Attribute]
-} derive(Eq, @debug.Debug)
+}
 pub fn Message::add_attribute(Self, Attribute) -> Unit
 pub fn Message::attributes(Self) -> Array[Attribute]
 pub fn Message::class(Self) -> MessageClass
@@ -124,13 +128,15 @@ pub fn Message::unknown_required_attributes(Self) -> Array[UInt16]
 pub fn Message::verify_fingerprint(Self) -> Unit raise StunError
 pub fn Message::verify_integrity(Self, Bytes, sha256? : Bool) -> Unit raise StunError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MessageClass {
   Request
   Indication
   SuccessResponse
   ErrorResponse
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Method {
   Binding
   Allocate
@@ -140,12 +146,13 @@ pub(all) enum Method {
   CreatePermission
   ChannelBind
   Unknown(UInt16)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct ResponseError {
   code : UInt16
   reason : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ResponseError::code(Self) -> UInt16
 pub fn ResponseError::new(code~ : UInt16, reason~ : String) -> Self raise StunError
 pub fn ResponseError::reason(Self) -> String
@@ -167,21 +174,24 @@ pub fn TransactionAgent::start(Self, TransactionId, @transport.Instant) -> Unit 
 pub fn TransactionAgent::stop(Self, TransactionId) -> Unit raise StunError
 pub fn TransactionAgent::transaction_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TransactionEvent {
   transaction_id : TransactionId
   event : TransactionEventKind
-} derive(Eq, @debug.Debug)
+}
 pub fn TransactionEvent::event(Self) -> TransactionEventKind
 pub fn TransactionEvent::transaction_id(Self) -> TransactionId
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TransactionEventKind {
   Received(Message)
   TimedOut
   Stopped
   Closed
-} derive(Eq, @debug.Debug)
+}
 
-pub struct TransactionId(Bytes) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct TransactionId(Bytes)
 pub fn TransactionId::as_bytes(Self) -> Bytes
 pub fn TransactionId::from_bytes(Bytes) -> Self raise StunError
 pub fn TransactionId::random() -> Self raise StunError

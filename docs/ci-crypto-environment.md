@@ -25,7 +25,7 @@ lives in the workflow because installation runs before checkout. Crypto
 identity artifacts are uploaded only after identity verification succeeds,
 including when subsequent tests fail.
 
-`python3 scripts/test-ci-snapshot-retry.py` exercises the workflow's actual
+`moon run --target native scripts/test-ci-snapshot-retry.mbtx` exercises the workflow's actual
 installation shell block with mock APT and sleep commands. It checks immediate
 success, recovery after transient failures, update exhaustion (which must skip
 install), and install exhaustion, including attempt counts, delays, options,

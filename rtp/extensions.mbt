@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct AudioLevelExtension {
   level : Byte
   voice : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AudioLevelExtension::new(
@@ -46,9 +47,10 @@ pub fn AudioLevelExtension::unmarshal(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct TransportCcExtension {
   transport_sequence : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TransportCcExtension::new(
@@ -85,9 +87,10 @@ pub fn TransportCcExtension::unmarshal(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct AbsSendTimeExtension {
   timestamp : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AbsSendTimeExtension::new(
@@ -153,10 +156,11 @@ pub fn AbsSendTimeExtension::unmarshal(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct PlayoutDelayExtension {
   min_delay : UInt16
   max_delay : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PlayoutDelayExtension::new(
@@ -212,25 +216,28 @@ pub fn PlayoutDelayExtension::unmarshal(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CameraDirection {
   Front
   Back
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum VideoRotation {
   Degree0
   Degree90
   Degree180
   Degree270
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct VideoOrientationExtension {
   direction : CameraDirection
   flip : Bool
   rotation : VideoRotation
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn VideoOrientationExtension::new(

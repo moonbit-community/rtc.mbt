@@ -8,7 +8,7 @@ test "network byte order values round-trip" {
   writer.write_u64_be(0x56789abcdef01234UL)
   writer.write_bytes(b"rtc")
   let reader = @codec.Reader::new(writer.finish())
-  inspect(reader.read_u8(), content="b'\\x12'")
+  inspect(reader.read_u8(), content="18")
   inspect(reader.read_u16_be(), content="13398")
   inspect(reader.read_u24_be(), content="7903932")
   inspect(reader.read_u32_be(), content="3740275252")

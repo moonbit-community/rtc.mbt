@@ -31,10 +31,11 @@ fn ogg_crc_page(page : Array[Byte]) -> UInt32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct UserComment {
   key : String
   value : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn UserComment::new(key~ : String, value~ : String) -> UserComment {
@@ -52,10 +53,11 @@ pub fn UserComment::value(self : UserComment) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct OpusTags {
   vendor : String
   comments : Array[UserComment]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OpusTags::new(
@@ -76,6 +78,7 @@ pub fn OpusTags::comments(self : OpusTags) -> Array[UserComment] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct OggHeader {
   version : Byte
   channels : Byte
@@ -86,7 +89,7 @@ pub(all) struct OggHeader {
   stream_count : Byte
   coupled_count : Byte
   channel_mapping : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OggHeader::version(self : OggHeader) -> Byte {
@@ -134,6 +137,7 @@ pub fn OggHeader::channel_mapping(self : OggHeader) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct OggPageHeader {
   header_type : Byte
   granule_position : UInt64
@@ -141,7 +145,7 @@ pub(all) struct OggPageHeader {
   sequence : UInt32
   checksum : UInt32
   segments : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OggPageHeader::header_type(self : OggPageHeader) -> Byte {
@@ -184,10 +188,11 @@ pub fn OggPageHeader::is_end_of_stream(self : OggPageHeader) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct OggPage {
   header : OggPageHeader
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OggPage::header(self : OggPage) -> OggPageHeader {
@@ -200,11 +205,12 @@ pub fn OggPage::payload(self : OggPage) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct OggPacket {
   data : Bytes
   granule_position : UInt64
   end_of_stream : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OggPacket::data(self : OggPacket) -> Bytes {

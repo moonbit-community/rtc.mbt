@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/sdp"
 
 import {
@@ -9,13 +9,15 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SdpError {
   InvalidSyntax(String)
   UnsupportedAttribute(String)
   InvalidState(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct DataChannelParameters {
   mid : String
   bundle_mids : Array[String]
@@ -26,7 +28,7 @@ pub struct DataChannelParameters {
   end_of_candidates : Bool
   sctp_port : UInt16
   max_message_size : UInt64
-} derive(Eq, @debug.Debug)
+}
 pub fn DataChannelParameters::bundle_mids(Self) -> Array[String]
 pub fn DataChannelParameters::candidates(Self) -> Array[String]
 pub fn DataChannelParameters::end_of_candidates(Self) -> Bool
@@ -38,23 +40,26 @@ pub fn DataChannelParameters::sctp_port(Self) -> UInt16
 pub fn DataChannelParameters::setup(Self) -> DtlsSetup
 pub fn DataChannelParameters::validate_for_type(Self, SdpType) -> Unit raise SdpError
 
+#derive(Eq, @debug.Debug)
 pub struct DtlsFingerprint {
   algorithm : String
   value : String
-} derive(Eq, @debug.Debug)
+}
 pub fn DtlsFingerprint::algorithm(Self) -> String
 pub fn DtlsFingerprint::new(algorithm~ : String, value~ : String) -> Self raise SdpError
 pub fn DtlsFingerprint::value(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DtlsSetup {
   ActPass
   Active
   Passive
   HoldConn
-} derive(Eq, @debug.Debug)
+}
 pub fn DtlsSetup::parse(String) -> Self raise SdpError
 pub fn DtlsSetup::to_string(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct MediaDescription {
   media_kind : String
   port : UInt16
@@ -62,7 +67,7 @@ pub struct MediaDescription {
   protocol : String
   formats : Array[String]
   fields : Array[SdpField]
-} derive(Eq, @debug.Debug)
+}
 pub fn MediaDescription::add_attribute(Self, SdpAttribute) -> Unit raise SdpError
 pub fn MediaDescription::add_field(Self, SdpField) -> Unit
 pub fn MediaDescription::attribute(Self, String) -> SdpAttribute? raise SdpError
@@ -75,20 +80,23 @@ pub fn MediaDescription::port(Self) -> UInt16
 pub fn MediaDescription::port_count(Self) -> UInt16?
 pub fn MediaDescription::protocol(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MediaDirection {
   SendRecv
   SendOnly
   RecvOnly
   Inactive
-} derive(Eq, @debug.Debug)
+}
 pub fn MediaDirection::parse(String) -> Self raise SdpError
 pub fn MediaDirection::to_string(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RidDirection {
   RidSend
   RidRecv
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpCodecParameters {
   payload_type : Byte
   encoding_name : String
@@ -96,7 +104,7 @@ pub(all) struct RtpCodecParameters {
   channels : UInt16
   fmtp : String
   rtcp_feedback : Array[String]
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpCodecParameters::channels(Self) -> UInt16
 pub fn RtpCodecParameters::clock_rate(Self) -> UInt32
 pub fn RtpCodecParameters::encoding_name(Self) -> String
@@ -105,14 +113,16 @@ pub fn RtpCodecParameters::new(payload_type~ : Byte, encoding_name~ : String, cl
 pub fn RtpCodecParameters::payload_type(Self) -> Byte
 pub fn RtpCodecParameters::rtcp_feedback(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpHeaderExtensionParameters {
   id : Byte
   uri : String
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpHeaderExtensionParameters::id(Self) -> Byte
 pub fn RtpHeaderExtensionParameters::new(id~ : Byte, uri~ : String) -> Self raise SdpError
 pub fn RtpHeaderExtensionParameters::uri(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpMediaParameters {
   kind : String
   mid : String
@@ -125,7 +135,7 @@ pub(all) struct RtpMediaParameters {
   rtx_ssrc : UInt32?
   streams : Array[RtpStreamParameters]
   cname : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpMediaParameters::cname(Self) -> String?
 pub fn RtpMediaParameters::codecs(Self) -> Array[RtpCodecParameters]
 pub fn RtpMediaParameters::direction(Self) -> MediaDirection
@@ -139,27 +149,30 @@ pub fn RtpMediaParameters::stream_id(Self) -> String?
 pub fn RtpMediaParameters::streams(Self) -> Array[RtpStreamParameters]
 pub fn RtpMediaParameters::track_id(Self) -> String?
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpStreamParameters {
   ssrc : UInt32?
   rtx_ssrc : UInt32?
   rid : String?
   paused : Bool
   rid_direction : RidDirection
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpStreamParameters::new(ssrc? : UInt32, rtx_ssrc? : UInt32, rid? : String, paused? : Bool, rid_direction? : RidDirection) -> Self raise SdpError
 
+#derive(Eq, @debug.Debug)
 pub struct SdpAttribute {
   key : String
   value : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn SdpAttribute::key(Self) -> String
 pub fn SdpAttribute::new(key~ : String, value? : String) -> Self raise SdpError
 pub fn SdpAttribute::value(Self) -> String?
 
+#derive(Eq, @debug.Debug)
 pub struct SdpDocument {
   session_fields : Array[SdpField]
   media_descriptions : Array[MediaDescription]
-} derive(Eq, @debug.Debug)
+}
 pub fn SdpDocument::datachannel_parameters(Self) -> DataChannelParameters raise SdpError
 pub fn SdpDocument::marshal(Self) -> String
 pub fn SdpDocument::media_descriptions(Self) -> Array[MediaDescription]
@@ -171,25 +184,28 @@ pub fn SdpDocument::session_attribute(Self, String) -> SdpAttribute? raise SdpEr
 pub fn SdpDocument::session_attributes(Self, String) -> Array[SdpAttribute] raise SdpError
 pub fn SdpDocument::session_fields(Self) -> Array[SdpField]
 
+#derive(Eq, @debug.Debug)
 pub struct SdpField {
   kind : Byte
   value : String
-} derive(Eq, @debug.Debug)
+}
 pub fn SdpField::kind(Self) -> Byte
 pub fn SdpField::new(kind~ : Byte, value~ : String) -> Self raise SdpError
 pub fn SdpField::value(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SdpType {
   Offer
   Pranswer
   Answer
   Rollback
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct SessionDescription {
   sdp_type : SdpType
   sdp : String
-} derive(Eq, @debug.Debug)
+}
 pub fn SessionDescription::datachannel_parameters(Self) -> DataChannelParameters raise SdpError
 pub fn SessionDescription::document(Self) -> SdpDocument raise SdpError
 pub fn SessionDescription::from_document(sdp_type~ : SdpType, SdpDocument) -> Self raise SdpError
@@ -198,6 +214,7 @@ pub fn SessionDescription::rtp_media_parameters(Self) -> Array[RtpMediaParameter
 pub fn SessionDescription::sdp(Self) -> String
 pub fn SessionDescription::sdp_type(Self) -> SdpType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SignalingState {
   Stable
   HaveLocalOffer
@@ -205,7 +222,7 @@ pub(all) enum SignalingState {
   HaveLocalPranswer
   HaveRemotePranswer
   Closed
-} derive(Eq, @debug.Debug)
+}
 
 pub struct SignalingStateMachine {
   mut state : SignalingState

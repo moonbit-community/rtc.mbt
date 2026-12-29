@@ -64,6 +64,7 @@ pub using @media {
 pub using @interceptor {type Context, type Direction, type Pipeline, type Stage}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RtcError {
   InvalidConfiguration(String)
   InvalidState(String)
@@ -80,9 +81,10 @@ pub(all) suberror RtcError {
   DataChannel(@datachannel.DataChannelError)
   Interceptor(@interceptor.InterceptorError)
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PeerConnectionState {
   New
   Connecting
@@ -90,20 +92,22 @@ pub(all) enum PeerConnectionState {
   Disconnected
   Failed
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum OfferCollisionPolicy {
   Polite
   Impolite
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct IceServer {
   urls : Array[String]
   username : String?
   credential : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IceServer::new(
@@ -692,13 +696,15 @@ pub fn Configuration::encoded_transform_pipeline(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RtcMessage {
   Rtp(track_id~ : String, packet~ : @rtp.Packet)
   Rtcp(@rtcp.Packet)
   DataChannel(channel_id~ : @sctp.StreamId, message~ : DataChannelMessage)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum PeerEvent {
   SignalingStateChanged(SignalingState)
   IceGatheringStateChanged(@ice.IceGatheringState)
@@ -712,9 +718,10 @@ pub(all) enum PeerEvent {
   BufferedAmountLow(@sctp.StreamId)
   NegotiationNeeded
   Closed
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct StatsReport {
   timestamp : WallTime
   bytes_sent : UInt64
@@ -724,9 +731,10 @@ pub(all) struct StatsReport {
   packets_lost : UInt64
   data_channels_opened : UInt32
   data_channels_closed : UInt32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct CodecStats {
   id : String
   payload_type : Byte
@@ -734,9 +742,10 @@ pub(all) struct CodecStats {
   clock_rate : UInt32
   channels : UInt16
   fmtp : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpStreamStats {
   id : String
   track_id : String
@@ -752,9 +761,10 @@ pub(all) struct RtpStreamStats {
   retransmitted_packets : UInt64
   retransmitted_bytes : UInt64
   active : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct CandidatePairStats {
   id : String
   local_candidate : IceCandidate
@@ -763,9 +773,10 @@ pub(all) struct CandidatePairStats {
   state : @ice.CandidatePairState
   nominated : Bool
   selected : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct DataChannelStats {
   id : String
   stream_id : @sctp.StreamId
@@ -773,9 +784,10 @@ pub(all) struct DataChannelStats {
   protocol : String
   state : DataChannelState
   buffered_amount : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct TransportStats {
   id : String
   ice_state : @ice.IceConnectionState
@@ -785,9 +797,10 @@ pub(all) struct TransportStats {
   bytes_received : UInt64
   packets_sent : UInt64
   packets_received : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct DetailedStatsReport {
   timestamp : WallTime
   codecs : Array[CodecStats]
@@ -796,4 +809,4 @@ pub(all) struct DetailedStatsReport {
   candidate_pairs : Array[CandidatePairStats]
   data_channels : Array[DataChannelStats]
   transport : TransportStats
-} derive(Debug, Eq)
+}

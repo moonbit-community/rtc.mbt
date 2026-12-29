@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 enum HandshakePhase {
   ClientReady
   ClientWaitVerifyOrServer
@@ -9,7 +10,7 @@ enum HandshakePhase {
   ServerWaitClientFlight
   Established
   Terminal
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct EncodedHandshake {

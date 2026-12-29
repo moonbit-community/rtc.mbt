@@ -1089,7 +1089,7 @@ fn Association::handle_reconfig(
         request_sequence~,
         response_sequence=_,
         sender_last_tsn~,
-        streams~
+        streams~,
       ) =>
         self.handle_outgoing_reset_request(
           request_sequence, sender_last_tsn, streams,

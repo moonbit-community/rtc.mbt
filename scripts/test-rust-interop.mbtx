@@ -1,0 +1,313 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/signal",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if @fs.exists(
+        dir.join(@path.Path("interop/rust-peer/Cargo.toml")).to_string(),
+      ) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  fail("could not locate repository root containing interop/rust-peer")
+}
+
+///|
+fn pick_base_port() -> Int32 {
+  let seed = match @env.rand(4) {
+    Some(bytes) => {
+      let mut n = 0U
+      for b in bytes {
+        n = (n << 8) | b.to_uint()
+      }
+      (n % 10000U).reinterpret_as_int()
+    }
+    None => (@env.now() % 10000UL).to_int()
+  }
+  let base_port = 43000 + seed * 2
+  if base_port > 63000 {
+    base_port - 20000
+  } else {
+    base_port
+  }
+}
+
+///|
+fn first_n_lines(text : String, max_lines : Int32) -> String {
+  let out : Array[String] = []
+  let mut count = 0
+  for line in text.split("\n") {
+    if count >= max_lines {
+      break
+    }
+    out.push(line.to_owned())
+    count += 1
+  }
+  out.join("\n") + "\n"
+}
+
+///|
+async fn dump_failure(
+  offer_path : String,
+  answer_path : String,
+  rust_log : String,
+) -> Unit {
+  if @fs.exists(offer_path) {
+    let text = @fs.read_text(offer_path) catch { _ => "" }
+    @stdio.stderr.text.write(first_n_lines(text, 240)) catch {
+      _ => ()
+    }
+  }
+  if @fs.exists(answer_path) {
+    let text = @fs.read_text(answer_path) catch { _ => "" }
+    @stdio.stderr.text.write(first_n_lines(text, 300)) catch {
+      _ => ()
+    }
+  }
+  if @fs.exists(rust_log) {
+    let text = @fs.read_text(rust_log) catch { _ => "" }
+    @stdio.stderr.text.write(text) catch {
+      _ => ()
+    }
+  }
+}
+
+///|
+async fn check_ok_marker(marker_path : String) -> Unit {
+  if !@fs.exists(marker_path) {
+    fail("missing completion marker: \{marker_path}")
+  }
+  let text = @fs.read_text(marker_path)
+  for line in text.split("\n") {
+    let trimmed = if line.has_suffix("\r") {
+      line[:line.length() - 1]
+    } else {
+      line
+    }
+    if trimmed == "ok" {
+      return
+    }
+  }
+  fail("completion marker did not contain 'ok': \{marker_path}")
+}
+
+///|
+async fn run_case(
+  repo_root : String,
+  fixture_dir : String,
+  case_name : String,
+  moon_role : String,
+  rust_role : String,
+  mode : String,
+  moon_port : Int32,
+) -> Int32 {
+  let case_dir = @path.Path(fixture_dir).join(@path.Path(case_name))
+  @fs.mkdir(case_dir.to_string(), recursive=true, allow_existing=true)
+  let offer_path = case_dir.join(@path.Path("offer.sdp")).to_string()
+  let answer_path = case_dir.join(@path.Path("answer.sdp")).to_string()
+  let moon_result_path = case_dir.join(@path.Path("moon.ok")).to_string()
+  let rust_result_path = case_dir.join(@path.Path("rust.ok")).to_string()
+  let rust_log = case_dir.join(@path.Path("rust.log")).to_string()
+  let rust_peer_dir = @path.Path(repo_root)
+    .join(@path.Path("interop/rust-peer"))
+    .to_string()
+
+  let mut status = 0
+  @async.with_task_group(group => {
+    let log_out = @process.redirect_to_file(
+      rust_log,
+      create_mode=CreateOrTruncate,
+    )
+    let rust_proc = @process.spawn(
+      group,
+      "cargo",
+      [
+        "run", "--locked", "--", rust_role, mode, offer_path, answer_path, moon_result_path,
+        rust_result_path,
+      ],
+      cwd=rust_peer_dir,
+      inherit_env=true,
+      stdin=Empty,
+      stdout=Shared(log_out),
+      stderr=Shared(log_out),
+      accepted_exit_code=fn(_) { true },
+      no_wait=true,
+    )
+    log_out.close()
+
+    let moon_result = @process.run(
+      "moon",
+      [
+        "run",
+        "interop/moon-peer",
+        "--target",
+        "native",
+        "--",
+        moon_role,
+        mode,
+        moon_port.to_string(),
+        offer_path,
+        answer_path,
+        moon_result_path,
+        rust_result_path,
+      ],
+      cwd=repo_root,
+      inherit_env=true,
+      stdin=Inherit,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=fn(_) { true },
+    )
+    if moon_result.exit_code != 0 {
+      rust_proc.cancel()
+      ignore(rust_proc.wait() catch { _ => 0 })
+      dump_failure(offer_path, answer_path, rust_log)
+      status = moon_result.exit_code
+      return
+    }
+
+    let rust_status = rust_proc.wait()
+    if rust_status != 0 {
+      dump_failure(offer_path, answer_path, rust_log)
+      status = rust_status
+      return
+    }
+
+    check_ok_marker(moon_result_path)
+    check_ok_marker(rust_result_path)
+  })
+  status
+}
+
+///|
+fn main {
+  @signal.set_global_cancellation_signals([@signal.SIGINT, @signal.SIGTERM])
+  let mut exit_code = 0
+  try {
+    let repo_root = find_repo_root()
+    let fixture_dir = @fs.tmpdir(prefix="rtc-mbt-rust-interop-")
+    let keep_artifacts = @env.get_env_var("KEEP_INTEROP_ARTIFACTS").unwrap_or(
+        "0",
+      ) ==
+      "1"
+    @async.with_task_group(group => {
+      group.add_defer(() => {
+        if keep_artifacts {
+          @async.protect_from_cancel(() => {
+            @stdio.stderr.text.write(
+              "Interop artifacts kept at \{fixture_dir}\n",
+            )
+          }) catch {
+            _ => ()
+          }
+        } else {
+          @fs.remove(fixture_dir, recursive=true, allow_missing=true) catch {
+            _ => ()
+          }
+        }
+      })
+
+      // Keep Rust compilation outside the MoonBit peer's protocol timeout.
+      let manifest_path = @path.Path(repo_root)
+        .join(@path.Path("interop/rust-peer/Cargo.toml"))
+        .to_string()
+      let build_result = @process.run(
+        "cargo",
+        ["build", "--locked", "--manifest-path", manifest_path],
+        inherit_env=true,
+        stdin=Inherit,
+        stdout=Inherit,
+        stderr=Inherit,
+        accepted_exit_code=fn(_) { true },
+      )
+      if build_result.exit_code != 0 {
+        exit_code = build_result.exit_code
+        return
+      }
+
+      let base_port = pick_base_port()
+      let cases : Array[(String, String, String, String, Int32, String)] = [
+        (
+          "moon-offerer-reliable", "offer", "answer", "reliable", base_port, "MoonBit offerer ↔ fixed Rust webrtc 0.14.0 answerer (reliable): PASS",
+        ),
+        (
+          "rust-offerer-reliable",
+          "answer",
+          "offer",
+          "reliable",
+          base_port + 1,
+          "Fixed Rust webrtc 0.14.0 offerer ↔ MoonBit answerer (reliable): PASS",
+        ),
+        (
+          "moon-offerer-partial",
+          "offer",
+          "answer",
+          "partial",
+          base_port + 2,
+          "MoonBit offerer ↔ fixed Rust webrtc 0.14.0 answerer (partial/unordered): PASS",
+        ),
+        (
+          "rust-offerer-partial",
+          "answer",
+          "offer",
+          "partial",
+          base_port + 3,
+          "Fixed Rust webrtc 0.14.0 offerer ↔ MoonBit answerer (partial/unordered): PASS",
+        ),
+        (
+          "moon-offerer-media",
+          "offer",
+          "answer",
+          "media",
+          base_port + 4,
+          "MoonBit offerer ↔ fixed Rust webrtc 0.14.0 answerer (audio/video): PASS",
+        ),
+        (
+          "rust-offerer-media",
+          "answer",
+          "offer",
+          "media",
+          base_port + 5,
+          "Fixed Rust webrtc 0.14.0 offerer ↔ MoonBit answerer (audio/video): PASS",
+        ),
+      ]
+      for entry in cases {
+        let (case_name, moon_role, rust_role, mode, port, message) = entry
+        let rc = run_case(
+          repo_root, fixture_dir, case_name, moon_role, rust_role, mode, port,
+        )
+        if rc != 0 {
+          exit_code = rc
+          return
+        }
+        println(message)
+      }
+    })
+  } catch {
+    err => {
+      @stdio.stderr.text.write("error: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+  if exit_code != 0 {
+    @env.exit(exit_code)
+  }
+}

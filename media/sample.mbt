@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct Sample {
   data : Bytes
   timestamp : @transport.WallTime
@@ -6,7 +7,7 @@ pub(all) struct Sample {
   packet_timestamp : UInt32
   prev_dropped_packets : UInt16
   prev_padding_packets : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Sample::data(self : Sample) -> Bytes {

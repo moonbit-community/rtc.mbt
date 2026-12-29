@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransformDirection {
   TransformInbound
   TransformOutbound
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct EncodedFrameContext {
   direction : TransformDirection
   track_id : String?
@@ -13,7 +15,7 @@ pub(all) struct EncodedFrameContext {
   sequence_number : UInt16
   timestamp : UInt32
   marker : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn EncodedFrameContext::new(

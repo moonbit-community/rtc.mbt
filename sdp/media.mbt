@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum MediaDirection {
   SendRecv
   SendOnly
   RecvOnly
   Inactive
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MediaDirection::to_string(self : MediaDirection) -> String {
@@ -28,6 +29,7 @@ pub fn MediaDirection::parse(value : String) -> MediaDirection raise SdpError {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpCodecParameters {
   payload_type : Byte
   encoding_name : String
@@ -35,7 +37,7 @@ pub(all) struct RtpCodecParameters {
   channels : UInt16
   fmtp : String
   rtcp_feedback : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpCodecParameters::new(
@@ -104,10 +106,11 @@ pub fn RtpCodecParameters::rtcp_feedback(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpHeaderExtensionParameters {
   id : Byte
   uri : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpHeaderExtensionParameters::new(
@@ -139,19 +142,21 @@ pub fn RtpHeaderExtensionParameters::uri(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RidDirection {
   RidSend
   RidRecv
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpStreamParameters {
   ssrc : UInt32?
   rtx_ssrc : UInt32?
   rid : String?
   paused : Bool
   rid_direction : RidDirection
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpStreamParameters::new(
@@ -187,6 +192,7 @@ pub fn RtpStreamParameters::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RtpMediaParameters {
   kind : String
   mid : String
@@ -199,7 +205,7 @@ pub(all) struct RtpMediaParameters {
   rtx_ssrc : UInt32?
   streams : Array[RtpStreamParameters]
   cname : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RtpMediaParameters::new(
