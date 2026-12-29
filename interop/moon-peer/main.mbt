@@ -419,7 +419,7 @@ async fn run_answerer(
 }
 
 ///|
-async fn main {
+fn main {
   guard @env.args()[1:]
     is [
       role,

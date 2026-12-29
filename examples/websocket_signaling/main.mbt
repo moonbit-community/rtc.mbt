@@ -65,7 +65,7 @@ async fn send_signals(
 }
 
 ///|
-async fn main {
+fn main {
   let hub = Hub::new()
   let address = @socket.Addr::parse("127.0.0.1:9001")
   println("RTC signaling relay listening on ws://127.0.0.1:9001")
