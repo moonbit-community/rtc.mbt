@@ -218,7 +218,7 @@ async fn run(
 }
 
 ///|
-async fn main {
+fn main {
   guard @env.args()[1:] is [host, port_text, username, password] else {
     fail("usage: coturn HOST PORT USERNAME PASSWORD")
   }
