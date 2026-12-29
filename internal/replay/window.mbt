@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ReplayWindowError {
   InvalidWidth(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReplayDecision {
   AcceptedNew
   AcceptedOutOfOrder
   Duplicate
   TooOld
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ReplayWindow {

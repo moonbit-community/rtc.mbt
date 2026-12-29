@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DtlsSetup {
   ActPass
   Active
   Passive
   HoldConn
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DtlsSetup::parse(value : String) -> DtlsSetup raise SdpError {
@@ -35,10 +36,11 @@ fn is_hex_digit(value : UInt16) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DtlsFingerprint {
   algorithm : String
   value : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DtlsFingerprint::new(
@@ -91,6 +93,7 @@ fn DtlsFingerprint::parse(value : String) -> DtlsFingerprint raise SdpError {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DataChannelParameters {
   mid : String
   bundle_mids : Array[String]
@@ -101,7 +104,7 @@ pub struct DataChannelParameters {
   end_of_candidates : Bool
   sctp_port : UInt16
   max_message_size : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DataChannelParameters::mid(self : DataChannelParameters) -> String {

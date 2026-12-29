@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PayloadCodec {
   Opus
   G711
@@ -8,7 +9,7 @@ pub(all) enum PayloadCodec {
   H264
   H265
   Av1
-} derive(Debug, Eq)
+}
 
 ///|
 fn codec_bytes(parts : Array[Bytes]) -> Bytes {

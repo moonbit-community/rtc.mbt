@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror StunError {
   InvalidMessage(String)
   IntegrityFailure
@@ -8,17 +9,19 @@ pub(all) suberror StunError {
   TransactionAlreadyExists
   TransactionNotFound
   CryptoUnavailable(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum MessageClass {
   Request
   Indication
   SuccessResponse
   ErrorResponse
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Method {
   Binding
   Allocate
@@ -28,9 +31,10 @@ pub(all) enum Method {
   CreatePermission
   ChannelBind
   Unknown(UInt16)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttributeType {
   MappedAddress
   ChangeRequest
@@ -74,7 +78,7 @@ pub(all) enum AttributeType {
   Origin
   NetworkCost
   UnknownAttribute(UInt16)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttributeType::from_code(code : UInt16) -> AttributeType {
@@ -178,11 +182,12 @@ pub fn AttributeType::is_comprehension_required(self : AttributeType) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Attribute {
   attribute_type : AttributeType
   value : Bytes
   padding : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn padding_length(value_length : Int32) -> Int32 {
@@ -373,8 +378,7 @@ pub fn Attribute::as_text(self : Attribute) -> String raise StunError {
   match self.attribute_type {
     Username | Software | Realm | Nonce | Origin | AlternateDomain =>
       @utf8.decode(self.value) catch {
-        Malformed(_) =>
-          raise InvalidMessage("text STUN attribute is not valid UTF-8")
+        _ => raise InvalidMessage("text STUN attribute is not valid UTF-8")
       }
     _ => raise InvalidMessage("attribute does not contain text")
   }
@@ -407,7 +411,8 @@ pub fn Attribute::as_u64(self : Attribute) -> UInt64 raise StunError {
 }
 
 ///|
-pub struct TransactionId(Bytes) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct TransactionId(Bytes)
 
 ///|
 pub fn TransactionId::from_bytes(
@@ -425,12 +430,13 @@ pub fn TransactionId::as_bytes(self : TransactionId) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Message {
   class : MessageClass
   stun_method : Method
   transaction_id : TransactionId
   attributes : Array[Attribute]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Message::new(

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/datachannel"
 
 import {
@@ -11,15 +11,17 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DataChannelError {
   InvalidConfiguration(String)
   ProtocolViolation(String)
   BufferFull
   Sctp(@sctp.SctpError)
   Closed
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ChannelType {
   ReliableChannel
   ReliableUnorderedChannel
@@ -27,8 +29,9 @@ pub(all) enum ChannelType {
   PartialReliableRetransmitUnorderedChannel
   PartialReliableTimedChannel
   PartialReliableTimedUnorderedChannel
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct DataChannel {
   mut id : @sctp.StreamId
   label : String
@@ -38,7 +41,7 @@ pub struct DataChannel {
   negotiated : Bool
   priority : UInt16
   mut state : DataChannelState
-} derive(Eq, @debug.Debug)
+}
 pub fn DataChannel::id(Self) -> @sctp.StreamId
 pub fn DataChannel::is_negotiated(Self) -> Bool
 pub fn DataChannel::label(Self) -> String
@@ -49,11 +52,13 @@ pub fn DataChannel::protocol(Self) -> String
 pub fn DataChannel::reliability(Self) -> @sctp.Reliability
 pub fn DataChannel::state(Self) -> DataChannelState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DataChannelCommand {
   SendSctp(@sctp.Message, @sctp.Reliability)
   ResetSctpStream(@sctp.StreamId)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct DataChannelConfig {
   label : String
   protocol : String
@@ -62,7 +67,7 @@ pub struct DataChannelConfig {
   negotiated : Bool
   id : @sctp.StreamId?
   priority : UInt16
-} derive(Eq, @debug.Debug)
+}
 pub fn DataChannelConfig::id(Self) -> @sctp.StreamId?
 pub fn DataChannelConfig::is_negotiated(Self) -> Bool
 pub fn DataChannelConfig::label(Self) -> String
@@ -72,39 +77,44 @@ pub fn DataChannelConfig::priority(Self) -> UInt16
 pub fn DataChannelConfig::protocol(Self) -> String
 pub fn DataChannelConfig::reliability(Self) -> @sctp.Reliability
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DataChannelEvent {
   Opened(DataChannel)
   MessageReceived(@sctp.StreamId, DataChannelMessage)
   ClosedEvent(@sctp.StreamId)
   BufferedAmountLowEvent(@sctp.StreamId)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DataChannelMessage {
   Text(String)
   Binary(Bytes)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DataChannelState {
   Connecting
   Open
   Closing
   Closed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DcepMessage {
   Open(DcepOpen)
   Acknowledgement
-} derive(Eq, @debug.Debug)
+}
 pub fn DcepMessage::decode(Bytes) -> Self raise DataChannelError
 pub fn DcepMessage::encode(Self) -> Bytes raise DataChannelError
 
+#derive(Eq, @debug.Debug)
 pub struct DcepOpen {
   channel_type : ChannelType
   priority : UInt16
   reliability_parameter : UInt32
   label : String
   protocol : String
-} derive(Eq, @debug.Debug)
+}
 pub fn DcepOpen::channel_type(Self) -> ChannelType
 pub fn DcepOpen::label(Self) -> String
 pub fn DcepOpen::new(channel_type~ : ChannelType, priority? : UInt16, reliability_parameter? : UInt32, label~ : String, protocol? : String) -> Self raise DataChannelError
@@ -136,20 +146,22 @@ pub fn Manager::role(Self) -> StreamRole
 pub fn Manager::send(Self, @sctp.StreamId, DataChannelMessage) -> Unit raise DataChannelError
 pub fn Manager::set_role(Self, StreamRole) -> Array[(@sctp.StreamId, @sctp.StreamId)] raise DataChannelError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PayloadProtocolIdentifier {
   Dcep
   StringPayload
   BinaryPayload
   StringEmptyPayload
   BinaryEmptyPayload
-} derive(Eq, @debug.Debug)
+}
 pub fn PayloadProtocolIdentifier::code(Self) -> UInt32
 pub fn PayloadProtocolIdentifier::from_code(UInt32) -> Self raise DataChannelError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum StreamRole {
   DtlsClient
   DtlsServer
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Transport {
   association : @sctp.Association

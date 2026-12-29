@@ -154,12 +154,14 @@ fn Config::maximum_record_expansion(self : Config) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AlertLevel {
   WarningAlert
   FatalAlert
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AlertDescription {
   CloseNotify
   UnexpectedMessage
@@ -173,12 +175,13 @@ pub(all) enum AlertDescription {
   InternalError
   UnsupportedExtension
   UnknownAlert(Byte)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DtlsEvent {
   StateChanged(State)
   ConnectedWithSrtp(SrtpProtectionProfile?)
   ApplicationDataReceived(Bytes)
   AlertReceived(AlertLevel, AlertDescription)
-} derive(Debug, Eq)
+}

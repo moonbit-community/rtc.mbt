@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum CandidatePairState {
   PairWaiting
   PairInProgress
   PairSucceeded
   PairFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CandidatePair {
   local_candidate : IceCandidate
   remote_candidate : IceCandidate
   priority : UInt64
   mut state : CandidatePairState
   mut nominated : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CandidatePair::local_candidate(self : CandidatePair) -> IceCandidate {
@@ -41,12 +43,13 @@ pub fn CandidatePair::is_nominated(self : CandidatePair) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IceEvent {
   ConnectionStateChanged(IceConnectionState)
   RoleChanged(IceRole)
   SelectedPair(CandidatePair)
   ApplicationDatagram(@transport.InboundDatagram)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct IceAgent {

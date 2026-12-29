@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct Header {
   padding : Bool
   count : Byte
   packet_type : Byte
   length_words_minus_one : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Header::padding(self : Header) -> Bool {

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub struct ResponseError {
   code : UInt16
   reason : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ResponseError::new(
@@ -88,7 +89,7 @@ pub fn Attribute::to_error(self : Attribute) -> ResponseError raise StunError {
     raise InvalidMessage("invalid STUN error code")
   }
   let reason = @utf8.decode(self.value[4:].to_owned()) catch {
-    Malformed(_) => raise InvalidMessage("STUN error reason is not valid UTF-8")
+    _ => raise InvalidMessage("STUN error reason is not valid UTF-8")
   }
   ResponseError::new(code=(class * 100U + number).to_uint16(), reason~)
 }

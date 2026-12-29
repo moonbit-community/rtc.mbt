@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CodecError {
   InvalidLength(Int32)
   Truncated(needed~ : Int32, remaining~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Reader {

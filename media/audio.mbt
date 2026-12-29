@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AudioLayout {
   Interleaved
   Deinterleaved
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AudioBuffer {
   samples : Array[Int16]
   channels : Int32
   layout : AudioLayout
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AudioBuffer::new(

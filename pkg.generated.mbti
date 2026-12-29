@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc"
 
 import {
@@ -23,6 +23,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RtcError {
   InvalidConfiguration(String)
   InvalidState(String)
@@ -39,13 +40,14 @@ pub(all) suberror RtcError {
   DataChannel(@datachannel.DataChannelError)
   Interceptor(@interceptor.InterceptorError)
   Closed
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 type ActiveRtcListener
 
 type ActiveRtcStream
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CandidatePairStats {
   id : String
   local_candidate : @ice.IceCandidate
@@ -54,8 +56,9 @@ pub(all) struct CandidatePairStats {
   state : @ice.CandidatePairState
   nominated : Bool
   selected : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CodecStats {
   id : String
   payload_type : Byte
@@ -63,7 +66,7 @@ pub(all) struct CodecStats {
   clock_rate : UInt32
   channels : UInt16
   fmtp : String
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Configuration {
   ice_servers : Array[IceServer]
@@ -93,6 +96,7 @@ pub fn Configuration::new(ice_servers? : Array[IceServer], ice_transport_policy?
 pub fn Configuration::sctp_port(Self) -> UInt16
 pub fn Configuration::settings(Self) -> Settings
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DataChannelStats {
   id : String
   stream_id : @sctp.StreamId
@@ -100,8 +104,9 @@ pub(all) struct DataChannelStats {
   protocol : String
   state : @datachannel.DataChannelState
   buffered_amount : UInt64
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DetailedStatsReport {
   timestamp : @transport.WallTime
   codecs : Array[CodecStats]
@@ -110,13 +115,14 @@ pub(all) struct DetailedStatsReport {
   candidate_pairs : Array[CandidatePairStats]
   data_channels : Array[DataChannelStats]
   transport : TransportStats
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IceServer {
   urls : Array[String]
   username : String?
   credential : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn IceServer::credential(Self) -> String?
 pub fn IceServer::new(urls~ : Array[String], username? : String, credential? : String) -> Self raise RtcError
 pub fn IceServer::urls(Self) -> Array[String]
@@ -124,10 +130,11 @@ pub fn IceServer::username(Self) -> String?
 
 type LocalMediaSection
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OfferCollisionPolicy {
   Polite
   Impolite
-} derive(Eq, @debug.Debug)
+}
 
 pub struct PeerConnection {
   configuration : Configuration
@@ -229,6 +236,7 @@ pub fn PeerConnection::signaling_state(Self) -> @sdp.SignalingState
 pub fn PeerConnection::stats(Self, @transport.Instant) -> StatsReport
 pub fn PeerConnection::transceivers(Self) -> Array[@media.RtpTransceiver]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PeerConnectionState {
   New
   Connecting
@@ -236,8 +244,9 @@ pub(all) enum PeerConnectionState {
   Disconnected
   Failed
   Closed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum PeerEvent {
   SignalingStateChanged(@sdp.SignalingState)
   IceGatheringStateChanged(@ice.IceGatheringState)
@@ -251,7 +260,7 @@ pub(all) enum PeerEvent {
   BufferedAmountLow(@sctp.StreamId)
   NegotiationNeeded
   Closed
-} derive(@debug.Debug)
+}
 
 type PendingRelayDatagram
 
@@ -259,14 +268,17 @@ type PendingRtcStream
 
 type RemoteMediaSection
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RtcMessage {
   Rtp(track_id~ : String, packet~ : @rtp.Packet)
   Rtcp(@rtcp.Packet)
   DataChannel(channel_id~ : @sctp.StreamId, message~ : @datachannel.DataChannelMessage)
-} derive(Eq, @debug.Debug)
+}
 
-type RtcStreamOwner derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type RtcStreamOwner
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpStreamStats {
   id : String
   track_id : String
@@ -282,7 +294,7 @@ pub(all) struct RtpStreamStats {
   retransmitted_packets : UInt64
   retransmitted_bytes : UInt64
   active : Bool
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Settings {
   ice_credentials : @ice.IceCredentials?
@@ -348,6 +360,7 @@ pub fn Settings::srtp_replay_window(Self) -> Int32
 pub fn Settings::verify_peer_fingerprint(Self) -> Bool
 pub fn Settings::write_ssrc_attributes_for_simulcast(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct StatsReport {
   timestamp : @transport.WallTime
   bytes_sent : UInt64
@@ -357,8 +370,9 @@ pub(all) struct StatsReport {
   packets_lost : UInt64
   data_channels_opened : UInt32
   data_channels_closed : UInt32
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TransportStats {
   id : String
   ice_state : @ice.IceConnectionState
@@ -368,7 +382,7 @@ pub(all) struct TransportStats {
   bytes_received : UInt64
   packets_sent : UInt64
   packets_received : UInt64
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 pub using @ice {type CandidateType}

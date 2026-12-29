@@ -323,7 +323,7 @@ fn encode_reconfig_parameter(
       request_sequence~,
       response_sequence~,
       sender_last_tsn~,
-      streams~
+      streams~,
     ) => {
       let writer = sctp_writer(12 + streams.length() * 2)
       writer.write_u32_be(request_sequence)

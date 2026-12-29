@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/rtp"
 
 import {
@@ -11,16 +11,18 @@ pub fn depacketize_payload(PayloadCodec, Array[Bytes]) -> Bytes raise RtpError
 pub fn packetize_payload(PayloadCodec, Bytes, Int32) -> Array[Bytes] raise RtpError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RtpError {
   InvalidPacket(String)
   InvalidExtension(String)
   PayloadTooLarge(Int32)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct AbsSendTimeExtension {
   timestamp : UInt64
-} derive(Eq, @debug.Debug)
+}
 pub fn AbsSendTimeExtension::estimate(Self, UInt64) -> UInt64
 pub fn AbsSendTimeExtension::from_timestamp(UInt64) -> Self raise RtpError
 pub fn AbsSendTimeExtension::marshal(Self) -> Bytes raise RtpError
@@ -28,29 +30,33 @@ pub fn AbsSendTimeExtension::new(UInt64) -> Self
 pub fn AbsSendTimeExtension::timestamp(Self) -> UInt64
 pub fn AbsSendTimeExtension::unmarshal(Bytes) -> Self raise RtpError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AudioLevelExtension {
   level : Byte
   voice : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn AudioLevelExtension::level(Self) -> Byte
 pub fn AudioLevelExtension::marshal(Self) -> Bytes raise RtpError
 pub fn AudioLevelExtension::new(level~ : Byte, voice? : Bool) -> Self raise RtpError
 pub fn AudioLevelExtension::unmarshal(Bytes) -> Self raise RtpError
 pub fn AudioLevelExtension::voice(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CameraDirection {
   Front
   Back
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HeaderExtension {
   id : Byte
   payload : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn HeaderExtension::id(Self) -> Byte
 pub fn HeaderExtension::new(id~ : Byte, payload~ : Bytes) -> Self raise RtpError
 pub fn HeaderExtension::payload(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Packet {
   marker : Bool
   payload_type : Byte
@@ -60,7 +66,7 @@ pub(all) struct Packet {
   csrc : Array[UInt32]
   extensions : Array[HeaderExtension]
   payload : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Packet::csrc(Self) -> Array[UInt32]
 pub fn Packet::decode(Bytes) -> Self raise RtpError
 pub fn Packet::encode(Self) -> Bytes raise RtpError
@@ -97,6 +103,7 @@ pub fn Packetizer::sequence_number(Self) -> UInt16
 pub fn Packetizer::skip_samples(Self, UInt32) -> Unit
 pub fn Packetizer::timestamp(Self) -> UInt32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PayloadCodec {
   Opus
   G711
@@ -106,33 +113,36 @@ pub(all) enum PayloadCodec {
   H264
   H265
   Av1
-} derive(Eq, @debug.Debug)
+}
 pub fn PayloadCodec::is_partition_head(Self, Bytes) -> Bool
 pub fn PayloadCodec::is_partition_tail(Self, Bool, Bytes) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PlayoutDelayExtension {
   min_delay : UInt16
   max_delay : UInt16
-} derive(Eq, @debug.Debug)
+}
 pub fn PlayoutDelayExtension::marshal(Self) -> Bytes raise RtpError
 pub fn PlayoutDelayExtension::max_delay(Self) -> UInt16
 pub fn PlayoutDelayExtension::min_delay(Self) -> UInt16
 pub fn PlayoutDelayExtension::new(min_delay~ : UInt16, max_delay~ : UInt16) -> Self raise RtpError
 pub fn PlayoutDelayExtension::unmarshal(Bytes) -> Self raise RtpError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TransportCcExtension {
   transport_sequence : UInt16
-} derive(Eq, @debug.Debug)
+}
 pub fn TransportCcExtension::marshal(Self) -> Bytes
 pub fn TransportCcExtension::new(transport_sequence~ : UInt16) -> Self
 pub fn TransportCcExtension::transport_sequence(Self) -> UInt16
 pub fn TransportCcExtension::unmarshal(Bytes) -> Self raise RtpError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct VideoOrientationExtension {
   direction : CameraDirection
   flip : Bool
   rotation : VideoRotation
-} derive(Eq, @debug.Debug)
+}
 pub fn VideoOrientationExtension::direction(Self) -> CameraDirection
 pub fn VideoOrientationExtension::flip(Self) -> Bool
 pub fn VideoOrientationExtension::marshal(Self) -> Bytes
@@ -140,12 +150,13 @@ pub fn VideoOrientationExtension::new(direction? : CameraDirection, flip? : Bool
 pub fn VideoOrientationExtension::rotation(Self) -> VideoRotation
 pub fn VideoOrientationExtension::unmarshal(Bytes) -> Self raise RtpError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum VideoRotation {
   Degree0
   Degree90
   Degree180
   Degree270
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

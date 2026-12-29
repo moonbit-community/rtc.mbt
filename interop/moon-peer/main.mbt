@@ -8,11 +8,12 @@ fn binary_fixture() -> Bytes {
 }
 
 ///|
+#derive(Eq)
 enum InteropMode {
   ReliableMode
   PartialMode
   MediaMode
-} derive(Eq)
+}
 
 ///|
 struct OutboundMedia {

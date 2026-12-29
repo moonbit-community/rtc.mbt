@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RtpError {
   InvalidPacket(String)
   InvalidExtension(String)
   PayloadTooLarge(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct HeaderExtension {
   id : Byte
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HeaderExtension::new(
@@ -36,6 +38,7 @@ pub fn HeaderExtension::payload(self : HeaderExtension) -> Bytes {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Packet {
   marker : Bool
   payload_type : Byte
@@ -45,7 +48,7 @@ pub(all) struct Packet {
   csrc : Array[UInt32]
   extensions : Array[HeaderExtension]
   payload : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Packet::new(

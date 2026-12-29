@@ -1,26 +1,29 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CryptoError {
   CryptoUnavailable(String)
   InvalidLength(Int32)
   OperationFailed(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DigestAlgorithm {
   Sha1
   Sha256
   Sha384
   Sha512
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AeadAlgorithm {
   Aes128Gcm
   Aes256Gcm
   Aes128Ccm
   Aes256Ccm
   Chacha20Poly1305
-} derive(Debug, Eq)
+}
 
 ///|
 fn AeadAlgorithm::code(self : AeadAlgorithm) -> Int32 {
@@ -34,20 +37,22 @@ fn AeadAlgorithm::code(self : AeadAlgorithm) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CipherAlgorithm {
   Aes128Cbc
   Aes256Cbc
   Aes128Ctr
   Aes256Ctr
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum KeyAlgorithm {
   P256
   P384
   X25519
   Rsa2048
-} derive(Debug, Eq)
+}
 
 ///|
 fn KeyAlgorithm::code(self : KeyAlgorithm) -> Int32 {
@@ -60,12 +65,13 @@ fn KeyAlgorithm::code(self : KeyAlgorithm) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SignatureAlgorithm {
   EcdsaSha256
   EcdsaSha384
   RsaPssSha256
   RsaPkcs1Sha256
-} derive(Debug, Eq)
+}
 
 ///|
 fn SignatureAlgorithm::code(self : SignatureAlgorithm) -> Int32 {
@@ -88,10 +94,11 @@ fn CipherAlgorithm::code(self : CipherAlgorithm) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct AeadSealed {
   ciphertext : Bytes
   tag : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AeadSealed::new(

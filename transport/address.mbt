@@ -1,14 +1,16 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AddressError {
   InvalidIpv6Length(Int32)
   InvalidAddress(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub enum IpAddress {
   V4(UInt32)
   V6(Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn IpAddress::v4(a : Byte, b : Byte, c : Byte, d : Byte) -> IpAddress {
@@ -255,10 +257,11 @@ pub fn IpAddress::is_unspecified(self : IpAddress) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct SocketAddress {
   address : IpAddress
   port : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SocketAddress::new(
@@ -287,14 +290,16 @@ pub fn SocketAddress::to_string(self : SocketAddress) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransportProtocol {
   Udp
   Tcp
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum EcnCodepoint {
   Ect0
   Ect1
   CongestionExperienced
-} derive(Debug, Eq)
+}

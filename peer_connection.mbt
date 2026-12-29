@@ -341,10 +341,11 @@ struct PendingRelayDatagram {
 }
 
 ///|
+#derive(Debug, Eq)
 enum RtcStreamOwner {
   IceStream
   TurnStream(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 struct PendingRtcStream {

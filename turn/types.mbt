@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TurnError {
   InvalidConfiguration(String)
   InvalidState(String)
@@ -10,16 +11,18 @@ pub(all) suberror TurnError {
   ChannelBindingMissing
   Transaction(@stun.StunError)
   Time(@transport.TimeError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TurnTransport {
   Udp
   Tcp
   Tls
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AllocationState {
   New
   Allocating
@@ -27,17 +30,19 @@ pub(all) enum AllocationState {
   Refreshing
   Closed
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
-pub(all) struct AllocationId(UInt64) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub(all) struct AllocationId(UInt64)
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RelayedAddress {
   address : @transport.SocketAddress
   server : @transport.SocketAddress
   transport : TurnTransport
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RelayedAddress::address(
@@ -59,10 +64,11 @@ pub fn RelayedAddress::transport(self : RelayedAddress) -> TurnTransport {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct TurnCredentials {
   username : String
   password : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TurnCredentials::new(
@@ -86,10 +92,11 @@ pub fn TurnCredentials::password(self : TurnCredentials) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AllocationEvent {
   AllocationStateChanged(AllocationState)
   AllocationCreated(RelayedAddress)
   PermissionCreated(@transport.SocketAddress)
   ChannelBound(peer~ : @transport.SocketAddress, channel~ : UInt16)
   PeerData(peer~ : @transport.SocketAddress, payload~ : Bytes)
-} derive(Debug, Eq)
+}

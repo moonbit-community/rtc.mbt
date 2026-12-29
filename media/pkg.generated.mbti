@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/media"
 
 import {
@@ -10,19 +10,21 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror MediaError {
   InvalidCodec(String)
   InvalidTrack(String)
   InvalidMedia(String)
   EndOfStream
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct AudioBuffer {
   samples : Array[Int16]
   channels : Int32
   layout : AudioLayout
-} derive(Eq, @debug.Debug)
+}
 pub fn AudioBuffer::channels(Self) -> Int32
 pub fn AudioBuffer::frames(Self) -> Int32
 pub fn AudioBuffer::from_pcm_s16(Bytes, channels~ : Int32, little_endian? : Bool, layout? : AudioLayout) -> Self raise MediaError
@@ -35,18 +37,20 @@ pub fn AudioBuffer::slice_frames(Self, Int32, Int32) -> Self raise MediaError
 pub fn AudioBuffer::to_pcm_s16(Self, little_endian? : Bool) -> Bytes
 pub fn AudioBuffer::with_layout(Self, AudioLayout) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AudioLayout {
   Interleaved
   Deinterleaved
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CodecCapability {
   mime_type : String
   clock_rate : UInt32
   channels : UInt16
   fmtp : String
   rtcp_feedback : Array[String]
-} derive(Eq, @debug.Debug)
+}
 pub fn CodecCapability::channels(Self) -> UInt16
 pub fn CodecCapability::clock_rate(Self) -> UInt32
 pub fn CodecCapability::encoding_name(Self) -> String
@@ -55,6 +59,7 @@ pub fn CodecCapability::mime_type(Self) -> String
 pub fn CodecCapability::new(mime_type~ : String, clock_rate~ : UInt32, channels? : UInt16, fmtp? : String, rtcp_feedback? : Array[String]) -> Self raise MediaError
 pub fn CodecCapability::rtcp_feedback(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct EncodedFrameContext {
   direction : TransformDirection
   track_id : String?
@@ -63,7 +68,7 @@ pub(all) struct EncodedFrameContext {
   sequence_number : UInt16
   timestamp : UInt32
   marker : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn EncodedFrameContext::new(direction~ : TransformDirection, track_id? : String, codec~ : CodecCapability, ssrc~ : UInt32, sequence_number~ : UInt16, timestamp~ : UInt32, marker~ : Bool) -> Self
 
 pub struct EncodedTransform {
@@ -81,11 +86,13 @@ pub fn EncodedTransformPipeline::length(Self) -> Int32
 pub fn EncodedTransformPipeline::new() -> Self
 pub fn EncodedTransformPipeline::process(Self, EncodedFrameContext, Bytes) -> Bytes raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum H26xCodec {
   Avc
   Hevc
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct H26xNal {
   codec : H26xCodec
   unit_type : Byte
@@ -93,7 +100,7 @@ pub(all) struct H26xNal {
   layer_id : Byte
   temporal_id_plus_one : Byte
   data : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn H26xNal::codec(Self) -> H26xCodec
 pub fn H26xNal::data(Self) -> Bytes
 pub fn H26xNal::forbidden_zero_bit(Self) -> Bool
@@ -127,22 +134,25 @@ pub fn H26xWriter::write_payloads(Self, Array[Bytes]) -> Unit raise MediaError
 pub fn H26xWriter::write_rtp(Self, @rtp.Packet) -> Unit raise MediaError
 pub fn H26xWriter::write_sample(Self, Sample) -> Unit raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IvfCodec {
   Vp8
   Vp9
   Av1
-} derive(Eq, @debug.Debug)
+}
 pub fn IvfCodec::fourcc(Self) -> Bytes
 pub fn IvfCodec::from_fourcc(Bytes) -> Self raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IvfFrame {
   data : Bytes
   timestamp : UInt64
-} derive(Eq, @debug.Debug)
+}
 pub fn IvfFrame::data(Self) -> Bytes
 pub fn IvfFrame::new(data~ : Bytes, timestamp~ : UInt64) -> Self
 pub fn IvfFrame::timestamp(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IvfHeader {
   codec : IvfCodec
   width : UInt16
@@ -150,7 +160,7 @@ pub(all) struct IvfHeader {
   timebase_denominator : UInt32
   timebase_numerator : UInt32
   num_frames : UInt32
-} derive(Eq, @debug.Debug)
+}
 pub fn IvfHeader::codec(Self) -> IvfCodec
 pub fn IvfHeader::height(Self) -> UInt16
 pub fn IvfHeader::new(codec~ : IvfCodec, width~ : UInt16, height~ : UInt16, timebase_denominator~ : UInt32, timebase_numerator~ : UInt32, num_frames? : UInt32) -> Self raise MediaError
@@ -182,23 +192,26 @@ pub fn IvfWriter::frame_count(Self) -> UInt32
 pub fn IvfWriter::new(IvfHeader) -> Self
 pub fn IvfWriter::write_frame(Self, Bytes, UInt64) -> Unit raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MediaKind {
   Audio
   Video
-} derive(Eq, @debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub struct MediaTrack {
   id : String
   stream_id : String
   kind : MediaKind
   codec : CodecCapability
-} derive(@debug.Debug)
+}
 pub fn MediaTrack::codec(Self) -> CodecCapability
 pub fn MediaTrack::id(Self) -> String
 pub fn MediaTrack::kind(Self) -> MediaKind
 pub fn MediaTrack::new(id~ : String, stream_id~ : String, kind~ : MediaKind, codec~ : CodecCapability) -> Self
 pub fn MediaTrack::stream_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OggHeader {
   version : Byte
   channels : Byte
@@ -209,7 +222,7 @@ pub(all) struct OggHeader {
   stream_count : Byte
   coupled_count : Byte
   channel_mapping : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn OggHeader::channel_mapping(Self) -> Bytes
 pub fn OggHeader::channel_mapping_family(Self) -> Byte
 pub fn OggHeader::channels(Self) -> Byte
@@ -220,22 +233,25 @@ pub fn OggHeader::sample_rate(Self) -> UInt32
 pub fn OggHeader::stream_count(Self) -> Byte
 pub fn OggHeader::version(Self) -> Byte
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OggPacket {
   data : Bytes
   granule_position : UInt64
   end_of_stream : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn OggPacket::data(Self) -> Bytes
 pub fn OggPacket::granule_position(Self) -> UInt64
 pub fn OggPacket::is_end_of_stream(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OggPage {
   header : OggPageHeader
   payload : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn OggPage::header(Self) -> OggPageHeader
 pub fn OggPage::payload(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OggPageHeader {
   header_type : Byte
   granule_position : UInt64
@@ -243,7 +259,7 @@ pub(all) struct OggPageHeader {
   sequence : UInt32
   checksum : UInt32
   segments : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn OggPageHeader::checksum(Self) -> UInt32
 pub fn OggPageHeader::granule_position(Self) -> UInt64
 pub fn OggPageHeader::header_type(Self) -> Byte
@@ -288,14 +304,16 @@ pub fn OggWriter::new(sample_rate~ : UInt32, channels~ : Byte, pre_skip? : UInt1
 pub fn OggWriter::write_opus_packet(Self, Bytes, UInt64) -> Unit raise MediaError
 pub fn OggWriter::write_rtp(Self, @rtp.Packet) -> Unit raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OpusTags {
   vendor : String
   comments : Array[UserComment]
-} derive(Eq, @debug.Debug)
+}
 pub fn OpusTags::comments(Self) -> Array[UserComment]
 pub fn OpusTags::new(vendor~ : String, comments? : Array[UserComment]) -> Self
 pub fn OpusTags::vendor(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RtpEncodingParameters {
   ssrc : UInt32?
   payload_type : Byte?
@@ -306,22 +324,24 @@ pub(all) struct RtpEncodingParameters {
   max_bitrate : UInt64?
   scale_resolution_down_by : Double?
   scalability_mode : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpEncodingParameters::new(ssrc? : UInt32, payload_type? : Byte, rtx_ssrc? : UInt32, rtx_payload_type? : Byte, rid? : String, active? : Bool, max_bitrate? : UInt64, scale_resolution_down_by? : Double, scalability_mode? : String) -> Self raise MediaError
 
+#derive(Eq, @debug.Debug)
 pub struct RtpParameters {
   codec : CodecCapability
   encodings : Array[RtpEncodingParameters]
-} derive(Eq, @debug.Debug)
+}
 pub fn RtpParameters::codec(Self) -> CodecCapability
 pub fn RtpParameters::encodings(Self) -> Array[RtpEncodingParameters]
 pub fn RtpParameters::new(codec~ : CodecCapability, encodings? : Array[RtpEncodingParameters]) -> Self raise MediaError
 
+#derive(@debug.Debug)
 pub struct RtpReceiver {
   kind : MediaKind
   mut track : MediaTrack?
   mut parameters : RtpParameters?
-} derive(@debug.Debug)
+}
 pub fn RtpReceiver::kind(Self) -> MediaKind
 pub fn RtpReceiver::new(kind~ : MediaKind) -> Self
 pub fn RtpReceiver::parameters(Self) -> RtpParameters?
@@ -329,11 +349,12 @@ pub fn RtpReceiver::set_parameters(Self, RtpParameters?) -> Unit
 pub fn RtpReceiver::set_track(Self, MediaTrack?) -> Unit raise MediaError
 pub fn RtpReceiver::track(Self) -> MediaTrack?
 
+#derive(@debug.Debug)
 pub struct RtpSender {
   kind : MediaKind
   mut track : MediaTrack?
   mut parameters : RtpParameters?
-} derive(@debug.Debug)
+}
 pub fn RtpSender::kind(Self) -> MediaKind
 pub fn RtpSender::new(kind~ : MediaKind) -> Self
 pub fn RtpSender::parameters(Self) -> RtpParameters?
@@ -341,6 +362,7 @@ pub fn RtpSender::replace_track(Self, MediaTrack?) -> Unit raise MediaError
 pub fn RtpSender::set_parameters(Self, RtpParameters?) -> Unit
 pub fn RtpSender::track(Self) -> MediaTrack?
 
+#derive(@debug.Debug)
 pub struct RtpTransceiver {
   mut mid : String?
   kind : MediaKind
@@ -348,7 +370,7 @@ pub struct RtpTransceiver {
   mut current_direction : TransceiverDirection?
   sender : RtpSender
   receiver : RtpReceiver
-} derive(@debug.Debug)
+}
 pub fn RtpTransceiver::assign_mid(Self, String) -> Unit raise MediaError
 pub fn RtpTransceiver::current_direction(Self) -> TransceiverDirection?
 pub fn RtpTransceiver::direction(Self) -> TransceiverDirection
@@ -361,6 +383,7 @@ pub fn RtpTransceiver::set_current_direction(Self, TransceiverDirection) -> Unit
 pub fn RtpTransceiver::set_direction(Self, TransceiverDirection) -> Unit raise MediaError
 pub fn RtpTransceiver::stop(Self) -> Unit
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Sample {
   data : Bytes
   timestamp : @transport.WallTime
@@ -368,7 +391,7 @@ pub(all) struct Sample {
   packet_timestamp : UInt32
   prev_dropped_packets : UInt16
   prev_padding_packets : UInt16
-} derive(Eq, @debug.Debug)
+}
 pub fn Sample::data(Self) -> Bytes
 pub fn Sample::duration(Self) -> @transport.Duration
 pub fn Sample::packet_timestamp(Self) -> UInt32
@@ -399,23 +422,26 @@ pub fn SampleBuilder::push_at(Self, @rtp.Packet, @transport.WallTime) -> Unit ra
 pub fn SampleBuilder::set_generated_at(Self, @transport.WallTime) -> Unit
 pub fn SampleBuilder::with_max_time_delay(Self, @transport.Duration) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TransceiverDirection {
   SendRecv
   SendOnly
   RecvOnly
   Inactive
   Stopped
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TransformDirection {
   TransformInbound
   TransformOutbound
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct UserComment {
   key : String
   value : String
-} derive(Eq, @debug.Debug)
+}
 pub fn UserComment::key(Self) -> String
 pub fn UserComment::new(key~ : String, value~ : String) -> Self
 pub fn UserComment::value(Self) -> String

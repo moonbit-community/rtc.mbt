@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/ice"
 
 import {
@@ -13,6 +13,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror IceError {
   InvalidCandidate(String)
   InvalidCredentials
@@ -23,42 +24,46 @@ pub(all) suberror IceError {
   Stun(@stun.StunError)
   Turn(@turn.TurnError)
   Mdns(@mdns.MdnsError)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CandidateAddress {
   IpAddress(@transport.IpAddress)
   MdnsName(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn CandidateAddress::parse(String) -> Self raise IceError
 pub fn CandidateAddress::to_string(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct CandidatePair {
   local_candidate : IceCandidate
   remote_candidate : IceCandidate
   priority : UInt64
   mut state : CandidatePairState
   mut nominated : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn CandidatePair::is_nominated(Self) -> Bool
 pub fn CandidatePair::local_candidate(Self) -> IceCandidate
 pub fn CandidatePair::priority(Self) -> UInt64
 pub fn CandidatePair::remote_candidate(Self) -> IceCandidate
 pub fn CandidatePair::state(Self) -> CandidatePairState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CandidatePairState {
   PairWaiting
   PairInProgress
   PairSucceeded
   PairFailed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CandidateType {
   Host
   ServerReflexive
   PeerReflexive
   Relay
-} derive(Eq, @debug.Debug)
+}
 pub fn CandidateType::preference(Self) -> UInt16
 pub fn CandidateType::to_string(Self) -> String
 
@@ -108,6 +113,7 @@ pub fn IceAgent::set_remote_credentials(Self, IceCredentials) -> Unit raise IceE
 pub fn IceAgent::start(Self, @transport.Instant) -> Unit raise IceError
 pub fn IceAgent::state(Self) -> IceConnectionState
 
+#derive(Eq, @debug.Debug)
 pub struct IceCandidate {
   foundation : String
   component : UInt16
@@ -120,7 +126,7 @@ pub struct IceCandidate {
   related_port : UInt16?
   tcp_type : TcpCandidateType?
   extensions : Array[(String, String)]
-} derive(Eq, @debug.Debug)
+}
 pub fn IceCandidate::address(Self) -> CandidateAddress
 pub fn IceCandidate::base_socket_address(Self) -> @transport.SocketAddress?
 pub fn IceCandidate::candidate_type(Self) -> CandidateType
@@ -144,6 +150,7 @@ pub fn IceCandidate::tcp_type(Self) -> TcpCandidateType?
 pub fn IceCandidate::to_sdp_attribute(Self) -> String
 pub fn IceCandidate::with_mdns_name(Self, String) -> Self raise IceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IceConnectionState {
   New
   Checking
@@ -152,43 +159,49 @@ pub(all) enum IceConnectionState {
   Disconnected
   Failed
   Closed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct IceCredentials {
   username_fragment : String
   password : String
-} derive(Eq, @debug.Debug)
+}
 pub fn IceCredentials::new(username_fragment~ : String, password~ : String) -> Self raise IceError
 pub fn IceCredentials::password(Self) -> String
 pub fn IceCredentials::username_fragment(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IceEvent {
   ConnectionStateChanged(IceConnectionState)
   RoleChanged(IceRole)
   SelectedPair(CandidatePair)
   ApplicationDatagram(@transport.InboundDatagram)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IceGatheringState {
   New
   Gathering
   Complete
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IceRole {
   Controlling
   Controlled
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IceTransportPolicy {
   All
   Relay
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SrflxEvent {
   ServerReflexiveCandidate(IceCandidate)
   SrflxStateChanged(SrflxGatheringState)
-} derive(Eq, @debug.Debug)
+}
 
 pub struct SrflxGatherer {
   local_candidate : IceCandidate
@@ -213,19 +226,21 @@ pub fn SrflxGatherer::poll_timeout(Self) -> @transport.Instant?
 pub fn SrflxGatherer::start(Self, @transport.Instant) -> Unit raise IceError
 pub fn SrflxGatherer::state(Self) -> SrflxGatheringState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SrflxGatheringState {
   SrflxNew
   SrflxGathering
   SrflxComplete
   SrflxFailed
   SrflxClosed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TcpCandidateType {
   Active
   Passive
   SimultaneousOpen
-} derive(Eq, @debug.Debug)
+}
 pub fn TcpCandidateType::to_string(Self) -> String
 
 // Type aliases

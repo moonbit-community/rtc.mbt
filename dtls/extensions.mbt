@@ -17,6 +17,7 @@ const EXT_EXTENDED_MASTER_SECRET : UInt16 = 23
 const EXT_RENEGOTIATION_INFO : UInt16 = 0xff01
 
 ///|
+#derive(Debug, Eq)
 pub struct HelloExtensions {
   supported_groups : Array[UInt16]
   point_formats : Array[Byte]
@@ -25,7 +26,7 @@ pub struct HelloExtensions {
   extended_master_secret : Bool
   renegotiation_info : Bool
   unknown : Array[(UInt16, Bytes)]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HelloExtensions::webrtc(

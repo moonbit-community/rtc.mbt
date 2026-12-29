@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/rtc/internal/codec"
 
 import {
@@ -8,10 +8,11 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CodecError {
   InvalidLength(Int32)
   Truncated(needed~ : Int32, remaining~ : Int32)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 pub struct Reader {

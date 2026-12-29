@@ -65,6 +65,7 @@ fn read_opaque24(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ClientHelloMessage {
   random : Bytes
   session_id : Bytes
@@ -72,7 +73,7 @@ pub struct ClientHelloMessage {
   cipher_suites : Array[UInt16]
   compression_methods : Array[Byte]
   extensions : HelloExtensions
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ClientHelloMessage::new(
@@ -215,13 +216,14 @@ fn ClientHelloMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ServerHelloMessage {
   random : Bytes
   session_id : Bytes
   cipher_suite : UInt16
   compression_method : Byte
   extensions : HelloExtensions
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ServerHelloMessage::new(
@@ -305,9 +307,10 @@ fn ServerHelloMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct HelloVerifyRequestMessage {
   cookie : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn HelloVerifyRequestMessage::encode_body(
@@ -339,9 +342,10 @@ fn HelloVerifyRequestMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct CertificateMessage {
   certificates : Array[Bytes]
-} derive(Debug, Eq)
+}
 
 ///|
 fn CertificateMessage::encode_body(
@@ -375,13 +379,14 @@ fn CertificateMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ServerKeyExchangeMessage {
   named_curve : UInt16
   public_key : Bytes
   signature_algorithm : UInt16
   signature : Bytes
   identity_hint : Bytes?
-} derive(Debug, Eq)
+}
 
 ///|
 fn ServerKeyExchangeMessage::parameters(
@@ -458,10 +463,11 @@ fn ServerKeyExchangeMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct CertificateRequestMessage {
   certificate_types : Array[Byte]
   signature_algorithms : Array[UInt16]
-} derive(Debug, Eq)
+}
 
 ///|
 fn CertificateRequestMessage::webrtc(
@@ -530,10 +536,11 @@ fn CertificateRequestMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ClientKeyExchangeMessage {
   public_key : Bytes
   identity_hint : Bytes?
-} derive(Debug, Eq)
+}
 
 ///|
 fn ClientKeyExchangeMessage::encode_body(
@@ -574,10 +581,11 @@ fn ClientKeyExchangeMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct CertificateVerifyMessage {
   signature_algorithm : UInt16
   signature : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn CertificateVerifyMessage::encode_body(
@@ -605,9 +613,10 @@ fn CertificateVerifyMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct FinishedMessage {
   verify_data : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn FinishedMessage::encode_body(
@@ -630,6 +639,7 @@ fn FinishedMessage::decode_body(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum HandshakeMessage {
   ClientHelloHandshake(ClientHelloMessage)
   ServerHelloHandshake(ServerHelloMessage)
@@ -641,7 +651,7 @@ pub(all) enum HandshakeMessage {
   CertificateVerifyHandshake(CertificateVerifyMessage)
   ClientKeyExchangeHandshake(ClientKeyExchangeMessage)
   FinishedHandshake(FinishedMessage)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandshakeMessage::handshake_type(

@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SrtpError {
   InvalidPacket(String)
   AuthenticationFailed
   ReplayRejected
   KeyExpired
   CryptoUnavailable(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProtectionProfile {
   Aes128CmHmacSha1_80
   Aes128CmHmacSha1_32
   AeadAes128Gcm
   AeadAes256Gcm
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProtectionProfile::key_length(self : ProtectionProfile) -> Int32 {

@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TransactionEventKind {
   Received(Message)
   TimedOut
   Stopped
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TransactionEvent {
   transaction_id : TransactionId
   event : TransactionEventKind
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TransactionEvent::transaction_id(
