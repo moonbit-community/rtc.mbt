@@ -5,7 +5,7 @@ The reference snapshot is fixed at
 `/path/to/webrtc-rs-rtc` pointing to a checkout at that commit, run:
 
 ```sh
-scripts/audit-upstream.mjs \
+moon run --target native scripts/audit-upstream.mbtx -- \
   --upstream /path/to/webrtc-rs-rtc \
   --write-ledger docs/upstream-coverage.json
 ```

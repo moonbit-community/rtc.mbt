@@ -1,0 +1,1008 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Verify the pinned webrtc-rs/rtc acceptance inventory.
+const EXPECTED_COMMIT : String = "a10cd2c18f7c4e646e83f6f00b792ef38ac3cdb2"
+
+///|
+const EXPECTED_RUST_TESTS : Int32 = 1174
+
+///|
+const EXPECTED_COMMENTED_TODO_TESTS : Int32 = 2
+
+///|
+const EXPECTED_FUZZ_TARGETS : Int32 = 87
+
+///|
+const EXPECTED_ROOT_INTEGRATION_FILES : Int32 = 32
+
+///|
+const EXPECTED_CRATE_INTEGRATION_FILES : Int32 = 4
+
+///|
+const LEDGER_SCHEMA_VERSION : Int32 = 1
+
+///|
+priv suberror AuditError {
+  AuditError(String)
+}
+
+///|
+priv struct Inventory {
+  commit : String
+  plain_tests : Int32
+  async_tests : Int32
+  rust_tests : Int32
+  commented_todo_tests : Int32
+  fuzz_targets : Int32
+  root_integration_files : Int32
+  crate_integration_files : Int32
+}
+
+///|
+priv struct LedgerItem {
+  id : String
+  kind : String
+  upstream_path : String
+  upstream_line : Int32?
+  name : String
+}
+
+///|
+priv struct ParsedArgs {
+  mut upstream : String?
+  mut json : Bool
+  mut write_ledger : String?
+  mut help : Bool
+}
+
+///|
+let area_by_root : Map[String, String] = {
+  "rtc-datachannel": "datachannel",
+  "rtc-dtls": "dtls",
+  "rtc-ice": "ice",
+  "rtc-interceptor": "interceptor",
+  "rtc-mdns": "mdns",
+  "rtc-media": "media",
+  "rtc-rtcp": "rtcp",
+  "rtc-rtp": "rtp",
+  "rtc-sctp": "sctp",
+  "rtc-sdp": "sdp",
+  "rtc-shared": "foundation",
+  "rtc-srtp": "srtp",
+  "rtc-stun": "stun",
+  "rtc-turn": "turn",
+  "src": "peer_connection",
+  "tests": "integration",
+}
+
+///|
+let area_paths : Array[(String, Array[String])] = [
+  ("datachannel", ["datachannel"]),
+  ("dtls", ["dtls"]),
+  ("ice", ["ice"]),
+  ("interceptor", ["interceptor"]),
+  ("mdns", ["mdns"]),
+  ("media", ["media"]),
+  ("rtcp", ["rtcp"]),
+  ("rtp", ["rtp"]),
+  ("sctp", ["sctp"]),
+  ("sdp", ["sdp"]),
+  (
+    "foundation",
+    ["transport", "internal/codec", "internal/crypto", "internal/replay"],
+  ),
+  ("srtp", ["srtp"]),
+  ("stun", ["stun"]),
+  ("turn", ["turn"]),
+  ("peer_connection", ["."]),
+  ("integration", [".", "runtime/async"]),
+]
+
+///|
+async fn is_file(file_path : String) -> Bool {
+  (@fs.kind(file_path) catch { _ => return false }) == Regular
+}
+
+///|
+async fn is_directory(dir_path : String) -> Bool {
+  (@fs.kind(dir_path) catch { _ => return false }) == Directory
+}
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if is_file(dir.join(@path.Path("moon.mod")).to_string()) ||
+      is_file(dir.join(@path.Path("moon.mod.json")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  @path.Path(@env.current_dir().unwrap_or(".")).resolve().to_string()
+}
+
+///|
+fn split_lines(text : String) -> Array[String] {
+  if text == "" {
+    return []
+  }
+  let stripped = if text.has_suffix("\r\n") {
+    text[:text.length() - 2]
+  } else if text.has_suffix("\n") {
+    text[:text.length() - 1]
+  } else {
+    text[:]
+  }
+  let lines : Array[String] = []
+  for part in stripped.split("\n") {
+    let s = part.to_owned()
+    if s.has_suffix("\r") {
+      lines.push(s[:s.length() - 1].to_owned())
+    } else {
+      lines.push(s)
+    }
+  }
+  lines
+}
+
+///|
+async fn git_run(
+  root : String,
+  args : Array[String],
+  check~ : Bool = true,
+) -> (Int32, String, String) {
+  let full_args : Array[String] = ["-C", root]
+  for arg in args {
+    full_args.push(arg)
+  }
+  let result = @process.run(
+    "git",
+    full_args,
+    inherit_env=true,
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+    accepted_exit_code=_ => true,
+  ) catch {
+    err => raise AuditError("\{err}")
+  }
+  let stdout = result.stdout_text() catch { err => raise AuditError("\{err}") }
+  let stderr = result.stderr_text() catch { err => raise AuditError("\{err}") }
+  if check && result.exit_code != 0 {
+    let detail = if stderr.trim() != "" {
+      stderr.trim().to_owned()
+    } else {
+      stdout.trim().to_owned()
+    }
+    raise AuditError(detail)
+  }
+  (result.exit_code, stdout, stderr)
+}
+
+///|
+async fn git_text(root : String, args : Array[String]) -> String {
+  let (_, stdout, _) = git_run(root, args)
+  stdout
+}
+
+///|
+async fn git_file(root : String, file_path : String) -> String {
+  git_text(root, ["show", "\{EXPECTED_COMMIT}:\{file_path}"])
+}
+
+///|
+async fn grep_count(root : String, pattern : String) -> Int32 {
+  let (status, stdout, stderr) = git_run(
+    root,
+    ["grep", "-n", "-E", pattern, EXPECTED_COMMIT, "--", "*.rs"],
+    check=false,
+  )
+  if status != 0 && status != 1 {
+    raise AuditError(stderr.trim().to_owned())
+  }
+  split_lines(stdout).length()
+}
+
+///|
+fn is_fuzz_target_path(p : String) -> Bool {
+  let parts = p.split("/").map(s => s.to_owned()).collect()
+  parts.length() == 4 &&
+  parts[0] != "" &&
+  parts[1] == "fuzz" &&
+  parts[2] == "fuzz_targets" &&
+  parts[3].has_suffix(".rs") &&
+  parts[3].length() > 3
+}
+
+///|
+fn is_root_integration_path(p : String) -> Bool {
+  let parts = p.split("/").map(s => s.to_owned()).collect()
+  parts.length() == 2 &&
+  parts[0] == "tests" &&
+  parts[1].has_suffix(".rs") &&
+  parts[1].length() > 3
+}
+
+///|
+fn is_crate_integration_path(p : String) -> Bool {
+  let parts = p.split("/").map(s => s.to_owned()).collect()
+  parts.length() == 3 &&
+  parts[0].has_prefix("rtc-") &&
+  parts[0].length() > 4 &&
+  parts[1] == "tests" &&
+  parts[2].has_suffix(".rs") &&
+  parts[2].length() > 3
+}
+
+///|
+async fn compute_inventory(root : String) -> Inventory {
+  let head = git_text(root, ["rev-parse", "HEAD"]).trim().to_owned()
+  if head != EXPECTED_COMMIT {
+    raise AuditError(
+      "upstream HEAD is \{head}; expected pinned commit \{EXPECTED_COMMIT}",
+    )
+  }
+  let paths = split_lines(
+    git_text(root, ["ls-tree", "-r", "--name-only", EXPECTED_COMMIT]),
+  )
+  let plain_tests = grep_count(root, "^[[:space:]]*#\\[test\\]")
+  let async_tests = grep_count(root, "^[[:space:]]*#\\[tokio::test\\]")
+  let todo_tests = grep_count(
+    root, "(//|/\\*)[[:space:]]*TODO:[[:space:]]*#\\[(tokio::)?test\\]",
+  )
+  let mut fuzz_targets = 0
+  let mut root_integration_files = 0
+  let mut crate_integration_files = 0
+  for p in paths {
+    if is_fuzz_target_path(p) {
+      fuzz_targets += 1
+    } else if is_root_integration_path(p) {
+      root_integration_files += 1
+    } else if is_crate_integration_path(p) {
+      crate_integration_files += 1
+    }
+  }
+  {
+    commit: head,
+    plain_tests,
+    async_tests,
+    rust_tests: plain_tests + async_tests,
+    commented_todo_tests: todo_tests,
+    fuzz_targets,
+    root_integration_files,
+    crate_integration_files,
+  }
+}
+
+///|
+fn inventory_to_json(inv : Inventory) -> Json {
+  let m : Map[String, Json] = {
+    "commit": Json::string(inv.commit),
+    "plain_tests": Json::number(inv.plain_tests.to_double()),
+    "async_tests": Json::number(inv.async_tests.to_double()),
+    "rust_tests": Json::number(inv.rust_tests.to_double()),
+    "commented_todo_tests": Json::number(inv.commented_todo_tests.to_double()),
+    "fuzz_targets": Json::number(inv.fuzz_targets.to_double()),
+    "root_integration_files": Json::number(
+      inv.root_integration_files.to_double(),
+    ),
+    "crate_integration_files": Json::number(
+      inv.crate_integration_files.to_double(),
+    ),
+  }
+  Json::object(m)
+}
+
+///|
+fn is_test_attribute_line(line : String) -> Bool {
+  let trimmed = line.trim()
+  trimmed == "#[test]" || trimmed == "#[tokio::test]"
+}
+
+///|
+fn extract_fn_name(line : String, fn_re : @string.Regex) -> String? {
+  match fn_re.execute(line) {
+    Some(m) =>
+      match m.group(1) {
+        Some(name) => Some(name.to_owned())
+        None => None
+      }
+    None => None
+  }
+}
+
+///|
+async fn rust_test_items(
+  root : String,
+  paths : Array[String],
+) -> Array[LedgerItem] {
+  let fn_re = @string.Regex(
+    "^[ \\t]*(?:pub[ \\t]+)?(?:async[ \\t]+)?fn[ \\t]+([A-Za-z0-9_]+)",
+  )
+  let items : Array[LedgerItem] = []
+  for p in paths {
+    if !p.has_suffix(".rs") {
+      continue
+    }
+    let lines = split_lines(git_file(root, p))
+    for index in 0..<lines.length() {
+      if !is_test_attribute_line(lines[index]) {
+        continue
+      }
+      let mut name : String? = None
+      let limit = if index + 41 < lines.length() {
+        index + 41
+      } else {
+        lines.length()
+      }
+      for following in (index + 1)..<limit {
+        match extract_fn_name(lines[following], fn_re) {
+          Some(matched_name) => {
+            name = Some(matched_name)
+            break
+          }
+          None => ()
+        }
+      }
+      let line_number = index + 1
+      let final_name = match name {
+        Some(n) => n
+        None => "test_at_line_\{line_number}"
+      }
+      items.push({
+        id: "rust_test:\{p}:\{line_number}",
+        kind: "rust_test",
+        upstream_path: p,
+        upstream_line: Some(line_number),
+        name: final_name,
+      })
+    }
+  }
+  items
+}
+
+///|
+fn split_git_grep_line(
+  line : String,
+) -> (String, String, String, String) raise AuditError {
+  let fields : Array[String] = []
+  let mut start = 0
+  let mut index = 0
+  while index < line.length() && fields.length() < 3 {
+    if line[index] == ':' {
+      fields.push(line[start:index].to_owned())
+      start = index + 1
+    }
+    index += 1
+  }
+  fields.push(line[start:].to_owned())
+  if fields.length() != 4 {
+    raise AuditError("unexpected git grep output: \{line}")
+  }
+  (fields[0], fields[1], fields[2], fields[3])
+}
+
+///|
+async fn todo_test_items(root : String) -> Array[LedgerItem] {
+  let (status, stdout, stderr) = git_run(
+    root,
+    [
+      "grep",
+      "-n",
+      "-E",
+      "(//|/\\*)[[:space:]]*TODO:[[:space:]]*#\\[(tokio::)?test\\]",
+      EXPECTED_COMMIT,
+      "--",
+      "*.rs",
+    ],
+    check=false,
+  )
+  if status != 0 && status != 1 {
+    raise AuditError(stderr.trim().to_owned())
+  }
+  let items : Array[LedgerItem] = []
+  for line in split_lines(stdout) {
+    let (_, p, line_str, text) = split_git_grep_line(line)
+    let line_number = @string.parse_int(line_str) catch {
+      err => raise AuditError("invalid line number '\{line_str}': \{err}")
+    }
+    items.push({
+      id: "commented_todo_test:\{p}:\{line_str}",
+      kind: "commented_todo_test",
+      upstream_path: p,
+      upstream_line: Some(line_number),
+      name: text.trim().to_owned(),
+    })
+  }
+  items
+}
+
+///|
+async fn collect_mbt_files(
+  directory : String,
+  recursive : Bool,
+  result : Array[String],
+) -> Unit {
+  for name in @fs.readdir(directory, include_hidden=true) {
+    if name == "_build" || name == ".mooncakes" || name == ".git" {
+      continue
+    }
+    let full = @path.Path(directory).join(@path.Path(name)).to_string()
+    let kind = @fs.kind(full, follow_symlink=false) catch { _ => continue }
+    match kind {
+      Regular if name.has_suffix(".mbt") => result.push(full)
+      Directory if recursive => collect_mbt_files(full, true, result)
+      _ => ()
+    }
+  }
+}
+
+///|
+fn compare_lex(a : String, b : String) -> Int32 {
+  let min_len = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<min_len {
+    if a[i] != b[i] {
+      return a[i].to_int() - b[i].to_int()
+    }
+  }
+  a.length() - b.length()
+}
+
+///|
+fn to_posix(p : String) -> String {
+  p.replace_all(old="\\", new="/")
+}
+
+///|
+async fn local_evidence(repo : String) -> Map[String, Array[String]] {
+  let evidence : Map[String, Array[String]] = Map([])
+  let repo_path = @path.Path(repo)
+  for entry in area_paths {
+    let (area, roots) = entry
+    let seen : Map[String, Bool] = Map([])
+    for rel_root in roots {
+      let base = if rel_root == "." {
+        repo
+      } else {
+        repo_path.join(@path.Path(rel_root)).to_string()
+      }
+      if !is_directory(base) {
+        continue
+      }
+      let candidates : Array[String] = []
+      collect_mbt_files(base, rel_root != ".", candidates)
+      for p in candidates {
+        let rel_path = to_posix(
+          @path.Path(p).relative(base=repo_path).to_string(),
+        )
+        let parts = rel_path.split("/").map(s => s.to_owned()).collect()
+        if parts.contains("_build") || parts.contains(".mooncakes") {
+          continue
+        }
+        let name = @path.Path(p).basename().to_owned()
+        if name.has_suffix("_test.mbt") || name.has_suffix("_wbtest.mbt") {
+          seen[rel_path] = true
+        }
+      }
+    }
+    if area == "integration" {
+      for
+        interop_name in [
+          "scripts/test-rust-interop.mbtx", "scripts/test-chromium-interop.mbtx",
+          "scripts/test-coturn-interop.mbtx",
+        ] {
+        let interop = repo_path.join(@path.Path(interop_name)).to_string()
+        if is_file(interop) {
+          seen[interop_name] = true
+        }
+      }
+    }
+    let files : Array[String] = []
+    for k, _ in seen {
+      files.push(k)
+    }
+    files.sort_by(compare_lex)
+    evidence[area] = files
+  }
+  evidence
+}
+
+///|
+fn classify_area(p : String) -> String {
+  let first = match p.find("/") {
+    Some(idx) => p[:idx].to_owned()
+    None => p
+  }
+  area_by_root.get(first).unwrap_or("unmapped")
+}
+
+///|
+fn stem_name(p : String) -> String {
+  let base = @path.Path(p).basename().to_owned()
+  let ext = @path.Path(p).extname().to_owned()
+  if ext != "" && base.has_suffix(ext) {
+    base[:base.length() - ext.length()].to_owned()
+  } else {
+    base
+  }
+}
+
+///|
+fn item_status(kind : String, area : String) -> String {
+  if kind == "commented_todo_test" {
+    "upstream_todo_not_in_acceptance_count"
+  } else if kind == "fuzz_target" {
+    "mapped_to_malformed_input_regressions"
+  } else if kind == "root_integration_file" || kind == "crate_integration_file" {
+    "mapped_to_virtual_network_or_interop"
+  } else if area == "unmapped" {
+    "unmapped"
+  } else {
+    "mapped_to_conformance_group"
+  }
+}
+
+///|
+fn increment_count(counts : Map[String, Int32], key : String) -> Unit {
+  counts[key] = counts.get(key).unwrap_or(0) + 1
+}
+
+///|
+fn counts_to_json(counts : Map[String, Int32]) -> Json {
+  let m : Map[String, Json] = Map([])
+  for k, v in counts {
+    m[k] = Json::number(v.to_double())
+  }
+  Json::object(m)
+}
+
+///|
+async fn acceptance_ledger(upstream : String, repo : String) -> (Json, Int32) {
+  let summary = compute_inventory(upstream)
+  let paths = split_lines(
+    git_text(upstream, ["ls-tree", "-r", "--name-only", EXPECTED_COMMIT]),
+  )
+  let items = rust_test_items(upstream, paths)
+  for todo in todo_test_items(upstream) {
+    items.push(todo)
+  }
+  for p in paths {
+    if is_fuzz_target_path(p) {
+      items.push({
+        id: "fuzz_target:\{p}",
+        kind: "fuzz_target",
+        upstream_path: p,
+        upstream_line: None,
+        name: stem_name(p),
+      })
+    } else if is_root_integration_path(p) {
+      items.push({
+        id: "root_integration_file:\{p}",
+        kind: "root_integration_file",
+        upstream_path: p,
+        upstream_line: None,
+        name: stem_name(p),
+      })
+    } else if is_crate_integration_path(p) {
+      items.push({
+        id: "crate_integration_file:\{p}",
+        kind: "crate_integration_file",
+        upstream_path: p,
+        upstream_line: None,
+        name: stem_name(p),
+      })
+    }
+  }
+  let evidence = local_evidence(repo)
+  let kind_counts : Map[String, Int32] = Map([])
+  let status_counts : Map[String, Int32] = Map([])
+  let mapped_json : Array[Json] = []
+  for item in items {
+    let area = classify_area(item.upstream_path)
+    let status = item_status(item.kind, area)
+    increment_count(kind_counts, item.kind)
+    increment_count(status_counts, status)
+    let ev = evidence.get(area).unwrap_or([])
+    let obj : Map[String, Json] = {
+      "id": Json::string(item.id),
+      "kind": Json::string(item.kind),
+      "upstream_path": Json::string(item.upstream_path),
+      "name": Json::string(item.name),
+      "target_area": Json::string(area),
+      "status": Json::string(status),
+      "moonbit_evidence": Json::array(ev.map(s => Json::string(s))),
+    }
+    match item.upstream_line {
+      Some(line_no) => obj["upstream_line"] = Json::number(line_no.to_double())
+      None => ()
+    }
+    mapped_json.push(Json::object(obj))
+  }
+  let expected_kind_counts : Map[String, Int32] = {
+    "rust_test": EXPECTED_RUST_TESTS,
+    "commented_todo_test": EXPECTED_COMMENTED_TODO_TESTS,
+    "fuzz_target": EXPECTED_FUZZ_TARGETS,
+    "root_integration_file": EXPECTED_ROOT_INTEGRATION_FILES,
+    "crate_integration_file": EXPECTED_CRATE_INTEGRATION_FILES,
+  }
+  if kind_counts != expected_kind_counts {
+    let expected_s = json_dumps_compact(counts_to_json(expected_kind_counts))
+    let actual_s = json_dumps_compact(counts_to_json(kind_counts))
+    raise AuditError(
+      "detailed ledger counts differ from the pinned inventory: expected \{expected_s}, found \{actual_s}",
+    )
+  }
+  let semantics : Map[String, Json] = {
+    "mapped_to_conformance_group": Json::string(
+      "The upstream item is assigned to a MoonBit protocol test group; this is semantic traceability, not a source-for-source test port.",
+    ),
+    "mapped_to_malformed_input_regressions": Json::string(
+      "The fuzz target is assigned to deterministic malformed-input tests; continuous fuzz execution remains a separate CI concern.",
+    ),
+    "mapped_to_virtual_network_or_interop": Json::string(
+      "The integration file is assigned to deterministic virtual-network tests or the fixed Rust interoperability harness.",
+    ),
+    "upstream_todo_not_in_acceptance_count": Json::string(
+      "The commented upstream TODO is recorded but excluded from the 1,174 valid-test acceptance count.",
+    ),
+    "unmapped": Json::string("No MoonBit conformance area has been assigned."),
+  }
+  let root_obj : Map[String, Json] = {
+    "schema_version": Json::number(LEDGER_SCHEMA_VERSION.to_double()),
+    "upstream_commit": Json::string(EXPECTED_COMMIT),
+    "inventory": inventory_to_json(summary),
+    "item_count": Json::number(mapped_json.length().to_double()),
+    "kind_counts": counts_to_json(kind_counts),
+    "status_counts": counts_to_json(status_counts),
+    "status_semantics": Json::object(semantics),
+    "items": Json::array(mapped_json),
+  }
+  (Json::object(root_obj), mapped_json.length())
+}
+
+///|
+fn hex4(code : Int32) -> String {
+  let digits = "0123456789abcdef"
+  let buf = StringBuilder()
+  buf.write_char(digits[(code >> 12) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[(code >> 8) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[(code >> 4) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[code & 0xF].to_int().unsafe_to_char())
+  buf.to_string()
+}
+
+///|
+fn write_json_string(buf : StringBuilder, s : String) -> Unit {
+  buf.write_char('"')
+  for i in 0..<s.length() {
+    let code = s[i].to_int()
+    match code {
+      0x22 => buf.write_string("\\\"")
+      0x5c => buf.write_string("\\\\")
+      0x08 => buf.write_string("\\b")
+      0x0c => buf.write_string("\\f")
+      0x0a => buf.write_string("\\n")
+      0x0d => buf.write_string("\\r")
+      0x09 => buf.write_string("\\t")
+      c if c < 0x20 || c >= 0x7f => {
+        buf.write_string("\\u")
+        buf.write_string(hex4(c))
+      }
+      c => buf.write_char(c.unsafe_to_char())
+    }
+  }
+  buf.write_char('"')
+}
+
+///|
+fn write_indent(buf : StringBuilder, level : Int32) -> Unit {
+  for _ in 0..<level {
+    buf.write_string("  ")
+  }
+}
+
+///|
+fn write_json_number(buf : StringBuilder, n : Double, repr : String?) -> Unit {
+  match repr {
+    Some(r) => buf.write_string(r)
+    None =>
+      if n == n.trunc() && n >= -9007199254740991.0 && n <= 9007199254740991.0 {
+        buf.write_string(n.to_int64().to_string())
+      } else {
+        buf.write_string(n.to_string())
+      }
+  }
+}
+
+///|
+fn write_json_pretty(buf : StringBuilder, val : Json, level : Int32) -> Unit {
+  match val {
+    Null => buf.write_string("null")
+    True => buf.write_string("true")
+    False => buf.write_string("false")
+    Number(n, repr~) => write_json_number(buf, n, repr)
+    String(s) => write_json_string(buf, s)
+    Array(items) =>
+      if items.is_empty() {
+        buf.write_string("[]")
+      } else {
+        buf.write_string("[\n")
+        for i, item in items {
+          write_indent(buf, level + 1)
+          write_json_pretty(buf, item, level + 1)
+          if i + 1 < items.length() {
+            buf.write_char(',')
+          }
+          buf.write_char('\n')
+        }
+        write_indent(buf, level)
+        buf.write_char(']')
+      }
+    Object(map) =>
+      if map.is_empty() {
+        buf.write_string("{}")
+      } else {
+        let keys : Array[String] = []
+        for k, _ in map {
+          keys.push(k)
+        }
+        keys.sort_by(compare_lex)
+        buf.write_string("{\n")
+        for i, k in keys {
+          write_indent(buf, level + 1)
+          write_json_string(buf, k)
+          buf.write_string(": ")
+          write_json_pretty(buf, map[k], level + 1)
+          if i + 1 < keys.length() {
+            buf.write_char(',')
+          }
+          buf.write_char('\n')
+        }
+        write_indent(buf, level)
+        buf.write_char('}')
+      }
+  }
+}
+
+///|
+fn json_dumps(val : Json) -> String {
+  let buf = StringBuilder()
+  write_json_pretty(buf, val, 0)
+  buf.to_string()
+}
+
+///|
+fn write_json_compact(buf : StringBuilder, val : Json) -> Unit {
+  match val {
+    Null => buf.write_string("null")
+    True => buf.write_string("true")
+    False => buf.write_string("false")
+    Number(n, repr~) => write_json_number(buf, n, repr)
+    String(s) => write_json_string(buf, s)
+    Array(items) => {
+      buf.write_char('[')
+      for i, item in items {
+        if i > 0 {
+          buf.write_char(',')
+        }
+        write_json_compact(buf, item)
+      }
+      buf.write_char(']')
+    }
+    Object(map) => {
+      let keys : Array[String] = []
+      for k, _ in map {
+        keys.push(k)
+      }
+      keys.sort_by(compare_lex)
+      buf.write_char('{')
+      for i, k in keys {
+        if i > 0 {
+          buf.write_char(',')
+        }
+        write_json_string(buf, k)
+        buf.write_char(':')
+        write_json_compact(buf, map[k])
+      }
+      buf.write_char('}')
+    }
+  }
+}
+
+///|
+fn json_dumps_compact(val : Json) -> String {
+  let buf = StringBuilder()
+  write_json_compact(buf, val)
+  buf.to_string()
+}
+
+///|
+fn print_help() -> Unit {
+  let msg =
+    #|usage: audit-upstream.mbtx [--upstream UPSTREAM] [--json]
+    #|                           [--write-ledger WRITE_LEDGER]
+    #|
+    #|options:
+    #|  -h, --help            show this help message and exit
+    #|  --upstream UPSTREAM
+    #|  --json
+    #|  --write-ledger WRITE_LEDGER
+    #|                        write the per-item acceptance ledger as JSON
+  println(msg)
+}
+
+///|
+fn option_value(
+  args : ArrayView[String],
+  index : Int32,
+  name : String,
+) -> (String, Int32)? raise AuditError {
+  let arg = args[index]
+  let prefix = "\{name}="
+  if arg.has_prefix(prefix) {
+    return Some((arg[prefix.length():].to_owned(), 0))
+  }
+  if arg == name {
+    if index + 1 >= args.length() {
+      raise AuditError("argument \{name}: expected one argument")
+    }
+    return Some((args[index + 1], 1))
+  }
+  None
+}
+
+///|
+fn parse_args(args : ArrayView[String]) -> ParsedArgs raise AuditError {
+  let parsed : ParsedArgs = {
+    upstream: None,
+    json: false,
+    write_ledger: None,
+    help: false,
+  }
+  let mut index = 0
+  while index < args.length() {
+    let arg = args[index]
+    if arg == "-h" || arg == "--help" {
+      parsed.help = true
+      index += 1
+      continue
+    }
+    match option_value(args, index, "--upstream") {
+      Some((value, consumed)) => {
+        parsed.upstream = Some(value)
+        index += 1 + consumed
+        continue
+      }
+      None => ()
+    }
+    match option_value(args, index, "--write-ledger") {
+      Some((value, consumed)) => {
+        parsed.write_ledger = Some(value)
+        index += 1 + consumed
+        continue
+      }
+      None => ()
+    }
+    if arg == "--json" {
+      parsed.json = true
+      index += 1
+      continue
+    }
+    raise AuditError("unrecognized argument: \{arg}")
+  }
+  parsed
+}
+
+///|
+fn main {
+  try {
+    let parsed = parse_args(@env.args()[1:])
+    if parsed.help {
+      print_help()
+      return
+    }
+    let repo_root = find_repo_root()
+    let upstream = match parsed.upstream {
+      Some(u) => @path.Path(u).resolve().to_string()
+      None =>
+        @path.Path(repo_root)
+        .dirname()
+        .join(@path.Path("rtc"))
+        .resolve()
+        .to_string()
+    }
+    let result = compute_inventory(upstream)
+    let checks : Array[(String, Int32, Int32)] = [
+      ("rust_tests", EXPECTED_RUST_TESTS, result.rust_tests),
+      (
+        "commented_todo_tests",
+        EXPECTED_COMMENTED_TODO_TESTS,
+        result.commented_todo_tests,
+      ),
+      ("fuzz_targets", EXPECTED_FUZZ_TARGETS, result.fuzz_targets),
+      (
+        "root_integration_files",
+        EXPECTED_ROOT_INTEGRATION_FILES,
+        result.root_integration_files,
+      ),
+      (
+        "crate_integration_files",
+        EXPECTED_CRATE_INTEGRATION_FILES,
+        result.crate_integration_files,
+      ),
+    ]
+    let mismatches : Array[(String, Int32, Int32)] = []
+    for c in checks {
+      let (_, expected, actual) = c
+      if expected != actual {
+        mismatches.push(c)
+      }
+    }
+    if parsed.json {
+      println(json_dumps(inventory_to_json(result)))
+    } else {
+      println("commit: \{result.commit}")
+      println(
+        "Rust tests: \{result.rust_tests} (\{result.plain_tests} #[test] + \{result.async_tests} #[tokio::test])",
+      )
+      println("commented TODO tests: \{result.commented_todo_tests}")
+      println("fuzz targets: \{result.fuzz_targets}")
+      println("root integration files: \{result.root_integration_files}")
+      println("crate integration files: \{result.crate_integration_files}")
+    }
+    if !mismatches.is_empty() {
+      for m in mismatches {
+        let (key, expected, actual) = m
+        println("mismatch: \{key}: expected \{expected}, found \{actual}")
+      }
+      @env.exit(1)
+    }
+    match parsed.write_ledger {
+      Some(ledger_path) => {
+        let (ledger, item_count) = acceptance_ledger(upstream, repo_root)
+        let output = if @path.Path(ledger_path).is_absolute() {
+          @path.Path(ledger_path)
+        } else {
+          @path.Path(repo_root).join(@path.Path(ledger_path))
+        }
+        @fs.mkdir(
+          output.dirname().to_string(),
+          recursive=true,
+          allow_existing=true,
+        )
+        @fs.write_text(
+          output.to_string(),
+          "\{json_dumps(ledger)}\n",
+          create_mode=CreateOrTruncate,
+        )
+        let resolved_out = output.resolve().to_string()
+        println("wrote \{item_count} ledger items to \{resolved_out}")
+      }
+      None => ()
+    }
+    println("upstream commit and acceptance inventory match expected values")
+  } catch {
+    AuditError(msg) => {
+      println("error: \{msg}")
+      @env.exit(2)
+    }
+    err => {
+      println("error: \{err}")
+      @env.exit(2)
+    }
+  }
+}

@@ -12,7 +12,7 @@ runner ID), aggregates, and complete raw benchmark output.
 Record a baseline only from a clean commit:
 
 ```sh
-scripts/bench-gate.mjs record
+moon run --target native scripts/bench-gate.mbtx -- record
 ```
 
 This performs five warmups and twenty samples, then writes the commit SHA,
@@ -22,7 +22,7 @@ runner fingerprint, aggregate metrics, and complete raw output to
 Compare a committed candidate on the same dedicated runner:
 
 ```sh
-scripts/bench-gate.mjs compare
+moon run --target native scripts/bench-gate.mbtx -- compare
 ```
 
 The comparison creates an isolated worktree at the baseline commit, warms both
@@ -36,5 +36,5 @@ Both worktrees use the MoonBit toolchain installed in the current environment.
 The manifest intentionally does not record or require a specific MoonBit
 version.
 
-Use `scripts/bench-gate.mjs self-test` to validate parsing and threshold logic
+Use `moon run --target native scripts/bench-gate.mbtx -- self-test` to validate parsing and threshold logic
 without running benchmarks.

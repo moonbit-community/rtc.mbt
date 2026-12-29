@@ -1,0 +1,1506 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/signal",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Record and compare the rtc.mbt native benchmark baseline.
+///
+/// The gate deliberately performs outer sampling around MoonBit's benchmark
+/// harness. A comparison warms both revisions, then alternates baseline and
+/// candidate runs so gradual runner drift does not consistently favor either
+/// revision.
+const FORMAT_VERSION : Int32 = 2
+
+///|
+const MIN_WARMUPS : Int32 = 5
+
+///|
+const MIN_SAMPLES : Int32 = 20
+
+///|
+const THRESHOLD : Double = 0.2
+
+///|
+const BENCHMARK_SOURCE : String = "rtc_bench_test.mbt"
+
+///|
+let benchmark_command : Array[String] = [
+  "moon", "bench", "--release", "--target", "native", "--no-parallelize", "-p", "moonbit-community/rtc",
+  "-f", "rtc_bench_test.mbt",
+]
+
+///|
+priv struct BenchmarkDef {
+  name : String
+  kind : String
+  workload_bytes : Int32?
+}
+
+///|
+let benchmarks : Array[BenchmarkDef] = [
+  {
+    name: "bench SDP parse and marshal",
+    kind: "latency",
+    workload_bytes: None,
+  },
+  {
+    name: "bench STUN decode and encode",
+    kind: "latency",
+    workload_bytes: None,
+  },
+  {
+    name: "bench DTLS application-data crypto",
+    kind: "latency",
+    workload_bytes: None,
+  },
+  {
+    name: "bench SRTP protect and unprotect",
+    kind: "latency",
+    workload_bytes: None,
+  },
+  { name: "bench RTP and RTCP codecs", kind: "latency", workload_bytes: None, },
+  {
+    name: "bench SCTP reliable throughput",
+    kind: "throughput",
+    workload_bytes: Some(16384),
+  },
+  {
+    name: "bench end-to-end PeerConnection DataChannel pipeline",
+    kind: "throughput",
+    workload_bytes: Some(4096),
+  },
+]
+
+///|
+priv suberror GateError {
+  GateError(String)
+}
+
+///|
+priv struct RunnerFingerprint {
+  runner_id : String
+  machine : String
+  cpu_model : String
+}
+
+///|
+priv struct SampleResult {
+  elapsed_seconds : Double
+  seconds_per_operation : Map[String, Double]
+  metrics : Map[String, Double]
+  stdout : String
+  stderr : String
+}
+
+///|
+priv struct ComparisonRow {
+  name : String
+  kind : String
+  baseline_median : Double
+  candidate_median : Double
+  candidate_over_baseline : Double
+  change : Double
+  regression : Bool
+}
+
+///|
+priv struct CommandOptions {
+  command : String
+  mut repo : String?
+  mut candidate : String?
+  mut baseline : String
+  mut output : String
+  mut warmups : Int32
+  mut samples : Int32
+  mut allow_dirty : Bool
+  mut help : Bool
+}
+
+///|
+async fn is_file(file_path : String) -> Bool {
+  (@fs.kind(file_path) catch { _ => return false }) == Regular
+}
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if is_file(dir.join(@path.Path("moon.mod")).to_string()) ||
+      is_file(dir.join(@path.Path("moon.mod.json")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  @path.Path(@env.current_dir().unwrap_or(".")).resolve().to_string()
+}
+
+///|
+fn compare_lex(a : String, b : String) -> Int32 {
+  let min_len = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<min_len {
+    if a[i] != b[i] {
+      return a[i].to_int() - b[i].to_int()
+    }
+  }
+  a.length() - b.length()
+}
+
+///|
+fn split_lines(text : String) -> Array[String] {
+  if text == "" {
+    return []
+  }
+  let lines : Array[String] = []
+  for part in text.split("\n") {
+    let s = part.to_owned()
+    if s.has_suffix("\r") {
+      lines.push(s[:s.length() - 1].to_owned())
+    } else {
+      lines.push(s)
+    }
+  }
+  lines
+}
+
+///|
+async fn run_cmd(
+  args : Array[String],
+  cwd : String,
+  check~ : Bool = true,
+  extra_env~ : Map[String, String] = Map([]),
+) -> (Int32, String, String) {
+  if args.is_empty() {
+    raise GateError("empty command")
+  }
+  let cmd = args[0]
+  let rest : Array[String] = []
+  for i in 1..<args.length() {
+    rest.push(args[i])
+  }
+  let result = @process.run(
+    cmd,
+    rest,
+    cwd~,
+    extra_env~,
+    inherit_env=true,
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+    accepted_exit_code=_ => true,
+  ) catch {
+    err => raise GateError("\{err}")
+  }
+  let stdout = result.stdout_text() catch { err => raise GateError("\{err}") }
+  let stderr = result.stderr_text() catch { err => raise GateError("\{err}") }
+  if check && result.exit_code != 0 {
+    let detail = if stderr.trim() != "" {
+      stderr.trim().to_owned()
+    } else {
+      stdout.trim().to_owned()
+    }
+    let cmd_line = args.join(" ")
+    let suffix = if detail != "" { "\n\{detail}" } else { "" }
+    raise GateError(
+      "command failed (\{result.exit_code}): \{cmd_line}\{suffix}",
+    )
+  }
+  (result.exit_code, stdout, stderr)
+}
+
+///|
+async fn git_cmd(
+  repo : String,
+  args : Array[String],
+  check~ : Bool = true,
+) -> String {
+  let full : Array[String] = ["git"]
+  for a in args {
+    full.push(a)
+  }
+  let (_, stdout, _) = run_cmd(full, repo, check~)
+  stdout.trim().to_owned()
+}
+
+///|
+async fn committed_revision(
+  repo : String,
+  allow_dirty : Bool,
+) -> (String, Bool) {
+  let revision = git_cmd(repo, ["rev-parse", "--verify", "HEAD"])
+  let status_out = git_cmd(repo, ["status", "--short"])
+  let dirty = status_out != ""
+  if dirty && !allow_dirty {
+    raise GateError(
+      "the benchmark tree is dirty; commit it first or pass --allow-dirty",
+    )
+  }
+  (revision, dirty)
+}
+
+///|
+fn bytes_to_hex(bytes : Bytes) -> String {
+  let digits = "0123456789abcdef"
+  let buf = StringBuilder()
+  for b in bytes {
+    let v = b.to_int()
+    buf.write_char(digits[(v >> 4) & 0xF].to_int().unsafe_to_char())
+    buf.write_char(digits[v & 0xF].to_int().unsafe_to_char())
+  }
+  buf.to_string()
+}
+
+///|
+async fn file_sha256(file_path : String) -> String {
+  let data = @fs.read_binary(file_path) catch {
+    err => raise GateError("failed to read \{file_path}: \{err}")
+  }
+  bytes_to_hex(@sha256.sum256(data))
+}
+
+///|
+async fn machine_architecture() -> String {
+  let result = @process.run(
+    "uname",
+    ["-m"],
+    inherit_env=true,
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Discard,
+    accepted_exit_code=_ => true,
+  ) catch {
+    _ => return "unknown"
+  }
+  if result.exit_code != 0 {
+    return "unknown"
+  }
+  let raw = (result.stdout_text() catch { _ => return "unknown" })
+    .trim()
+    .to_owned()
+  match raw {
+    "x64" | "amd64" => "x86_64"
+    "arm64" => "aarch64"
+    "ia32" => "i686"
+    other => if other == "" { "unknown" } else { other }
+  }
+}
+
+///|
+async fn cpu_model() -> String {
+  if is_file("/proc/cpuinfo") {
+    let text = @fs.read_text("/proc/cpuinfo") catch { _ => "" }
+    for line in split_lines(text) {
+      let lower = line.to_lower()
+      if lower.has_prefix("model name") {
+        match line.find(":") {
+          Some(idx) => {
+            let model = line[idx + 1:].trim().to_owned()
+            if model != "" {
+              return model
+            }
+          }
+          None => ()
+        }
+      }
+    }
+  }
+  let sysctl = @process.run(
+    "sysctl",
+    ["-n", "machdep.cpu.brand_string"],
+    inherit_env=true,
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Discard,
+    accepted_exit_code=_ => true,
+  ) catch {
+    _ => return "unknown"
+  }
+  if sysctl.exit_code == 0 {
+    let model = (sysctl.stdout_text() catch { _ => "" }).trim().to_owned()
+    if model != "" {
+      return model
+    }
+  }
+  "unknown"
+}
+
+///|
+async fn runner_fingerprint() -> RunnerFingerprint {
+  {
+    runner_id: @env.get_env_var("RTC_BENCH_RUNNER_ID").unwrap_or(""),
+    machine: machine_architecture(),
+    cpu_model: cpu_model(),
+  }
+}
+
+///|
+fn runner_to_json(r : RunnerFingerprint) -> Json {
+  Json::object({
+    "runner_id": Json::string(r.runner_id),
+    "machine": Json::string(r.machine),
+    "cpu_model": Json::string(r.cpu_model),
+  })
+}
+
+///|
+fn repr_string(value : String) -> String {
+  let escaped = value
+    .replace_all(old="\\", new="\\\\")
+    .replace_all(old="'", new="\\'")
+  "'\{escaped}'"
+}
+
+///|
+fn check_runner(
+  expected : RunnerFingerprint,
+  actual : RunnerFingerprint,
+) -> Unit raise GateError {
+  let mismatches : Array[String] = []
+  if expected.machine != actual.machine {
+    mismatches.push(
+      "machine: baseline=\{repr_string(expected.machine)}, candidate=\{repr_string(actual.machine)}",
+    )
+  }
+  if expected.cpu_model != actual.cpu_model {
+    mismatches.push(
+      "cpu_model: baseline=\{repr_string(expected.cpu_model)}, candidate=\{repr_string(actual.cpu_model)}",
+    )
+  }
+  if expected.runner_id != "" && expected.runner_id != actual.runner_id {
+    mismatches.push(
+      "runner_id: baseline=\{repr_string(expected.runner_id)}, candidate=\{repr_string(actual.runner_id)}",
+    )
+  }
+  if !mismatches.is_empty() {
+    let detail = mismatches.join("\n")
+    raise GateError(
+      "runner fingerprint differs from the recorded baseline:\n\{detail}",
+    )
+  }
+}
+
+///|
+fn time_factor(unit : String) -> Double raise GateError {
+  match unit {
+    "ns" => 1.0e-9
+    "µs" | "us" => 1.0e-6
+    "ms" => 1.0e-3
+    "s" => 1.0
+    _ => raise GateError("unknown time unit: \{unit}")
+  }
+}
+
+///|
+fn parse_benchmark_output(
+  output : String,
+) -> Map[String, Double] raise GateError {
+  let bench_re = @string.Regex("^\\[.+\\] bench .+ \\(\"(.+)\"\\) ok$") catch {
+    err => raise GateError("regex error: \{err}")
+  }
+  let mean_re = @string.Regex(
+    "^[ \\t]*([0-9]+(?:\\.[0-9]+)?)[ \\t]*(ns|µs|us|ms|s)[ \\t]*±",
+  ) catch {
+    err => raise GateError("regex error: \{err}")
+  }
+  let lines = split_lines(output)
+  let values : Map[String, Double] = Map([])
+  for index in 0..<lines.length() {
+    match bench_re.execute(lines[index]) {
+      None => continue
+      Some(matched) => {
+        let name = match matched.group(1) {
+          Some(g) => g.to_owned()
+          None => continue
+        }
+        let mut mean : Double? = None
+        let limit = if index + 5 < lines.length() {
+          index + 5
+        } else {
+          lines.length()
+        }
+        for following in (index + 1)..<limit {
+          match mean_re.execute(lines[following]) {
+            Some(timing) => {
+              let num_str = match timing.group(1) {
+                Some(g) => g.to_owned()
+                None => continue
+              }
+              let unit_str = match timing.group(2) {
+                Some(g) => g.to_owned()
+                None => continue
+              }
+              let parsed_num = @string.parse_double(num_str) catch {
+                err => raise GateError("invalid timing '\{num_str}': \{err}")
+              }
+              mean = Some(parsed_num * time_factor(unit_str))
+              break
+            }
+            None => ()
+          }
+        }
+        match mean {
+          None =>
+            raise GateError(
+              "benchmark output omitted the mean for \{repr_string(name)}",
+            )
+          Some(v) => values[name] = v
+        }
+      }
+    }
+  }
+  let expected_set : Map[String, Bool] = Map([])
+  for b in benchmarks {
+    expected_set[b.name] = true
+  }
+  let missing : Array[String] = []
+  for b in benchmarks {
+    if !values.contains(b.name) {
+      missing.push(b.name)
+    }
+  }
+  missing.sort_by(compare_lex)
+  let extra : Array[String] = []
+  for k, _ in values {
+    if !expected_set.contains(k) {
+      extra.push(k)
+    }
+  }
+  extra.sort_by(compare_lex)
+  if !missing.is_empty() || !extra.is_empty() {
+    let details : Array[String] = []
+    if !missing.is_empty() {
+      let joined = missing.join(", ")
+      details.push("missing benchmarks: \{joined}")
+    }
+    if !extra.is_empty() {
+      let joined = extra.join(", ")
+      details.push("unexpected benchmarks: \{joined}")
+    }
+    raise GateError(details.join("; "))
+  }
+  values
+}
+
+///|
+fn metric_values(seconds : Map[String, Double]) -> Map[String, Double] {
+  let result : Map[String, Double] = Map([])
+  for b in benchmarks {
+    let duration = seconds[b.name]
+    result[b.name] = if b.kind == "latency" {
+      duration
+    } else {
+      b.workload_bytes.unwrap_or(0).to_double() / duration
+    }
+  }
+  result
+}
+
+///|
+async fn benchmark_once(tree : String) -> SampleResult {
+  let started = @async.now()
+  let (_, stdout, stderr) = run_cmd(benchmark_command, tree, extra_env={
+    "LC_ALL": "C.UTF-8",
+  })
+  let elapsed = (@async.now() - started).to_double() / 1000.0
+  let seconds = parse_benchmark_output(stdout)
+  {
+    elapsed_seconds: elapsed,
+    seconds_per_operation: seconds,
+    metrics: metric_values(seconds),
+    stdout,
+    stderr,
+  }
+}
+
+///|
+async fn warm(tree : String, count : Int32, label : String) -> Unit {
+  for index in 0..<count {
+    println("warmup \{label} \{index + 1}/\{count}")
+    ignore(benchmark_once(tree))
+  }
+}
+
+///|
+async fn collect_samples(
+  tree : String,
+  count : Int32,
+  label : String,
+) -> Array[SampleResult] {
+  let samples : Array[SampleResult] = []
+  for index in 0..<count {
+    println("sample \{label} \{index + 1}/\{count}")
+    samples.push(benchmark_once(tree))
+  }
+  samples
+}
+
+///|
+fn validate_counts(warmups : Int32, samples : Int32) -> Unit raise GateError {
+  if warmups < MIN_WARMUPS {
+    raise GateError("at least \{MIN_WARMUPS} warmups are required")
+  }
+  if samples < MIN_SAMPLES {
+    raise GateError("at least \{MIN_SAMPLES} samples are required")
+  }
+}
+
+///|
+fn median(values : Array[Double]) -> Double {
+  let ordered = values.copy()
+  ordered.sort()
+  let middle = ordered.length() / 2
+  if ordered.length() % 2 == 1 {
+    ordered[middle]
+  } else {
+    (ordered[middle - 1] + ordered[middle]) / 2.0
+  }
+}
+
+///|
+fn double_map_to_json(m : Map[String, Double]) -> Json {
+  let obj : Map[String, Json] = Map([])
+  for k, v in m {
+    obj[k] = Json::number(v)
+  }
+  Json::object(obj)
+}
+
+///|
+fn definitions_to_json() -> Json {
+  let obj : Map[String, Json] = Map([])
+  for b in benchmarks {
+    let def_obj : Map[String, Json] = { "kind": Json::string(b.kind) }
+    match b.workload_bytes {
+      Some(wb) => def_obj["workload_bytes"] = Json::number(wb.to_double())
+      None => ()
+    }
+    obj[b.name] = Json::object(def_obj)
+  }
+  Json::object(obj)
+}
+
+///|
+fn sample_to_json(s : SampleResult) -> Json {
+  Json::object({
+    "elapsed_seconds": Json::number(s.elapsed_seconds),
+    "seconds_per_operation": double_map_to_json(s.seconds_per_operation),
+    "metrics": double_map_to_json(s.metrics),
+    "stdout": Json::string(s.stdout),
+    "stderr": Json::string(s.stderr),
+  })
+}
+
+///|
+fn aggregate_to_json(samples : Array[SampleResult]) -> Json {
+  let result : Map[String, Json] = Map([])
+  for b in benchmarks {
+    let values = samples.map(entry => entry.metrics[b.name])
+    let mut min_v = values[0]
+    let mut max_v = values[0]
+    for v in values {
+      if v < min_v {
+        min_v = v
+      }
+      if v > max_v {
+        max_v = v
+      }
+    }
+    result[b.name] = Json::object({
+      "kind": Json::string(b.kind),
+      "median": Json::number(median(values)),
+      "minimum": Json::number(min_v),
+      "maximum": Json::number(max_v),
+    })
+  }
+  Json::object(result)
+}
+
+///|
+fn compare_aggregate(
+  baseline_samples : Array[Map[String, Double]],
+  candidate_samples : Array[Map[String, Double]],
+) -> (Array[ComparisonRow], Bool) {
+  let rows : Array[ComparisonRow] = []
+  let mut failed = false
+  for b in benchmarks {
+    let baseline = median(baseline_samples.map(m => m[b.name]))
+    let candidate = median(candidate_samples.map(m => m[b.name]))
+    let ratio = candidate / baseline
+    let regression = if b.kind == "latency" {
+      ratio > 1.0 + THRESHOLD
+    } else {
+      ratio < 1.0 - THRESHOLD
+    }
+    let change = ratio - 1.0
+    if regression {
+      failed = true
+    }
+    rows.push({
+      name: b.name,
+      kind: b.kind,
+      baseline_median: baseline,
+      candidate_median: candidate,
+      candidate_over_baseline: ratio,
+      change,
+      regression,
+    })
+  }
+  (rows, failed)
+}
+
+///|
+fn row_to_json(row : ComparisonRow) -> Json {
+  Json::object({
+    "name": Json::string(row.name),
+    "kind": Json::string(row.kind),
+    "baseline_median": Json::number(row.baseline_median),
+    "candidate_median": Json::number(row.candidate_median),
+    "candidate_over_baseline": Json::number(row.candidate_over_baseline),
+    "change": Json::number(row.change),
+    "regression": Json::boolean(row.regression),
+  })
+}
+
+///|
+fn pad_left_zero(s : String, width : Int32) -> String {
+  let mut out = s
+  while out.length() < width {
+    out = "0" + out
+  }
+  out
+}
+
+///|
+fn trim_trailing_zeros(s : String) -> String {
+  if !s.contains(".") {
+    return s
+  }
+  let mut end = s.length()
+  while end > 0 && s[end - 1] == '0' {
+    end -= 1
+  }
+  if end > 0 && s[end - 1] == '.' {
+    end -= 1
+  }
+  s[:end].to_owned()
+}
+
+///|
+fn format_fixed(value : Double, decimals : Int32) -> String {
+  let neg = value < 0.0
+  let abs_val = value.abs()
+  let factor = @math.pow(10.0, decimals.to_double())
+  let scaled = @math.round(abs_val * factor).to_int64()
+  let prefix = if neg && scaled != 0L { "-" } else { "" }
+  if decimals <= 0 {
+    return prefix + scaled.to_string()
+  }
+  let divisor = factor.to_int64()
+  let int_part = scaled / divisor
+  let frac_part = scaled % divisor
+  let frac_str = pad_left_zero(frac_part.to_string(), decimals)
+  "\{prefix}\{int_part}.\{frac_str}"
+}
+
+///|
+fn format_general(value : Double, precision~ : Int32 = 6) -> String {
+  if value == 0.0 {
+    return "0"
+  }
+  let abs_val = value.abs()
+  let exponent = @math.floor(@math.log10(abs_val)).to_int()
+  if exponent < -4 || exponent >= precision {
+    let neg = value < 0.0
+    let mantissa = abs_val / @math.pow(10.0, exponent.to_double())
+    let rounded_mantissa = trim_trailing_zeros(
+      format_fixed(mantissa, precision - 1),
+    )
+    let sign = if exponent >= 0 { "+" } else { "-" }
+    let exp_abs = if exponent >= 0 { exponent } else { -exponent }
+    let exp_str = pad_left_zero(exp_abs.to_string(), 2)
+    let prefix = if neg { "-" } else { "" }
+    "\{prefix}\{rounded_mantissa}e\{sign}\{exp_str}"
+  } else {
+    let decimals = if precision - exponent - 1 > 0 {
+      precision - exponent - 1
+    } else {
+      0
+    }
+    trim_trailing_zeros(format_fixed(value, decimals))
+  }
+}
+
+///|
+fn print_comparison(rows : Array[ComparisonRow]) -> Unit {
+  for row in rows {
+    let unit = if row.kind == "latency" { "s/op" } else { "bytes/s" }
+    let state = if row.regression { "FAIL" } else { "PASS" }
+    let pct_val = format_fixed(row.change * 100.0, 1)
+    let pct_sign = if row.change >= 0.0 { "+" } else { "" }
+    let base_s = format_general(row.baseline_median)
+    let cand_s = format_general(row.candidate_median)
+    println(
+      "\{state} \{row.name}: \{base_s} → \{cand_s} \{unit} (\{pct_sign}\{pct_val}%)",
+    )
+  }
+}
+
+///|
+fn hex4(code : Int32) -> String {
+  let digits = "0123456789abcdef"
+  let buf = StringBuilder()
+  buf.write_char(digits[(code >> 12) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[(code >> 8) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[(code >> 4) & 0xF].to_int().unsafe_to_char())
+  buf.write_char(digits[code & 0xF].to_int().unsafe_to_char())
+  buf.to_string()
+}
+
+///|
+fn write_json_string(buf : StringBuilder, s : String) -> Unit {
+  buf.write_char('"')
+  for i in 0..<s.length() {
+    let code = s[i].to_int()
+    match code {
+      0x22 => buf.write_string("\\\"")
+      0x5c => buf.write_string("\\\\")
+      0x08 => buf.write_string("\\b")
+      0x0c => buf.write_string("\\f")
+      0x0a => buf.write_string("\\n")
+      0x0d => buf.write_string("\\r")
+      0x09 => buf.write_string("\\t")
+      c if c < 0x20 || c >= 0x7f => {
+        buf.write_string("\\u")
+        buf.write_string(hex4(c))
+      }
+      c => buf.write_char(c.unsafe_to_char())
+    }
+  }
+  buf.write_char('"')
+}
+
+///|
+fn write_indent(buf : StringBuilder, level : Int32) -> Unit {
+  for _ in 0..<level {
+    buf.write_string("  ")
+  }
+}
+
+///|
+fn write_json_pretty(buf : StringBuilder, val : Json, level : Int32) -> Unit {
+  match val {
+    Null => buf.write_string("null")
+    True => buf.write_string("true")
+    False => buf.write_string("false")
+    Number(n, repr~) =>
+      match repr {
+        Some(r) => buf.write_string(r)
+        None =>
+          if n == n.trunc() &&
+            n >= -9007199254740991.0 &&
+            n <= 9007199254740991.0 {
+            buf.write_string(n.to_int64().to_string())
+          } else {
+            buf.write_string(n.to_string())
+          }
+      }
+    String(s) => write_json_string(buf, s)
+    Array(items) =>
+      if items.is_empty() {
+        buf.write_string("[]")
+      } else {
+        buf.write_string("[\n")
+        for i, item in items {
+          write_indent(buf, level + 1)
+          write_json_pretty(buf, item, level + 1)
+          if i + 1 < items.length() {
+            buf.write_char(',')
+          }
+          buf.write_char('\n')
+        }
+        write_indent(buf, level)
+        buf.write_char(']')
+      }
+    Object(map) =>
+      if map.is_empty() {
+        buf.write_string("{}")
+      } else {
+        let keys : Array[String] = []
+        for k, _ in map {
+          keys.push(k)
+        }
+        keys.sort_by(compare_lex)
+        buf.write_string("{\n")
+        for i, k in keys {
+          write_indent(buf, level + 1)
+          write_json_string(buf, k)
+          buf.write_string(": ")
+          write_json_pretty(buf, map[k], level + 1)
+          if i + 1 < keys.length() {
+            buf.write_char(',')
+          }
+          buf.write_char('\n')
+        }
+        write_indent(buf, level)
+        buf.write_char('}')
+      }
+  }
+}
+
+///|
+fn json_dumps(val : Json) -> String {
+  let buf = StringBuilder()
+  write_json_pretty(buf, val, 0)
+  buf.to_string()
+}
+
+///|
+async fn write_json(file_path : String, value : Json) -> Unit {
+  let parent = @path.Path(file_path).dirname().to_string()
+  @fs.mkdir(parent, recursive=true, allow_existing=true)
+  let temporary = "\{file_path}.tmp"
+  @fs.write_text(
+    temporary,
+    "\{json_dumps(value)}\n",
+    create_mode=CreateOrTruncate,
+  )
+  @fs.rename(temporary, file_path, replace=true)
+}
+
+///|
+async fn command_record(opts : CommandOptions) -> Int32 {
+  let repo = match opts.repo {
+    Some(r) => @path.Path(r).resolve().to_string()
+    None => find_repo_root()
+  }
+  validate_counts(opts.warmups, opts.samples)
+  let (revision, dirty) = committed_revision(repo, false)
+  let source = @path.Path(repo).join(@path.Path(BENCHMARK_SOURCE)).to_string()
+  if !is_file(source) {
+    raise GateError("benchmark source is missing: \{source}")
+  }
+  warm(repo, opts.warmups, "baseline")
+  let samples = collect_samples(repo, opts.samples, "baseline")
+  let output = @path.Path(opts.output).resolve().to_string()
+  let manifest = Json::object({
+    "format_version": Json::number(FORMAT_VERSION.to_double()),
+    "baseline_commit": Json::string(revision),
+    "dirty": Json::boolean(dirty),
+    "benchmark_command": Json::array(
+      benchmark_command.map(s => Json::string(s)),
+    ),
+    "benchmark_source": Json::string(BENCHMARK_SOURCE),
+    "benchmark_source_sha256": Json::string(file_sha256(source)),
+    "warmups": Json::number(opts.warmups.to_double()),
+    "sample_count": Json::number(samples.length().to_double()),
+    "threshold": Json::number(THRESHOLD),
+    "runner": runner_to_json(runner_fingerprint()),
+    "definitions": definitions_to_json(),
+    "aggregate": aggregate_to_json(samples),
+    "raw_results": Json::array(samples.map(s => sample_to_json(s))),
+  })
+  write_json(output, manifest)
+  println("recorded baseline \{revision} in \{output}")
+  0
+}
+
+///|
+async fn create_worktree(
+  repo : String,
+  revision : String,
+  directory : String,
+) -> String {
+  let target = @path.Path(directory).join(@path.Path("baseline")).to_string()
+  ignore(
+    run_cmd(["git", "worktree", "add", "--detach", target, revision], repo),
+  )
+  target
+}
+
+///|
+async fn remove_worktree(repo : String, tree : String) -> Unit {
+  let (rc, stdout, stderr) = run_cmd(
+    ["git", "worktree", "remove", "--force", tree],
+    repo,
+    check=false,
+  ) catch {
+    err => {
+      @stdio.stderr.text.write(
+        "warning: failed to remove temporary baseline worktree: \{err}\n",
+      ) catch {
+        _ => ()
+      }
+      return
+    }
+  }
+  if rc != 0 {
+    let detail = if stderr.trim() != "" {
+      stderr.trim().to_owned()
+    } else {
+      stdout.trim().to_owned()
+    }
+    @stdio.stderr.text.write(
+      "warning: failed to remove temporary baseline worktree: \{detail}\n",
+    ) catch {
+      _ => ()
+    }
+  }
+}
+
+///|
+fn parse_runner_json(val : Json) -> RunnerFingerprint raise GateError {
+  match val {
+    {
+      "machine": String(machine),
+      "cpu_model": String(cpu_model),
+      "runner_id": String(runner_id),
+      ..
+    } => { runner_id, machine, cpu_model, }
+    _ => raise GateError("baseline manifest has invalid runner fingerprint")
+  }
+}
+
+///|
+fn json_number_eq_int(val : Json, expected : Int32) -> Bool {
+  match val {
+    Number(n, ..) => n == expected.to_double()
+    _ => false
+  }
+}
+
+///|
+fn check_baseline_definitions(val : Json) -> Bool {
+  match val {
+    Object(map) => {
+      if map.length() != benchmarks.length() {
+        return false
+      }
+      for b in benchmarks {
+        match map.get(b.name) {
+          Some(Object(def_map)) => {
+            match def_map.get("kind") {
+              Some(String(k)) if k == b.kind => ()
+              _ => return false
+            }
+            match b.workload_bytes {
+              Some(wb) => {
+                if def_map.length() != 2 {
+                  return false
+                }
+                match def_map.get("workload_bytes") {
+                  Some(v) if json_number_eq_int(v, wb) => ()
+                  _ => return false
+                }
+              }
+              None => if def_map.length() != 1 { return false }
+            }
+          }
+          _ => return false
+        }
+      }
+      true
+    }
+    _ => false
+  }
+}
+
+///|
+async fn command_compare(opts : CommandOptions) -> Int32 {
+  let repo = match opts.repo {
+    Some(r) => @path.Path(r).resolve().to_string()
+    None => find_repo_root()
+  }
+  let candidate = match opts.candidate {
+    Some(c) => @path.Path(c).resolve().to_string()
+    None => @path.Path(@env.current_dir().unwrap_or(".")).resolve().to_string()
+  }
+  validate_counts(opts.warmups, opts.samples)
+  let baseline_path = @path.Path(opts.baseline).resolve().to_string()
+  let baseline_text = @fs.read_text(baseline_path) catch {
+    err => raise GateError("failed to read baseline \{baseline_path}: \{err}")
+  }
+  let baseline_json = @json.parse(baseline_text) catch {
+    err => raise GateError("invalid baseline JSON: \{err}")
+  }
+  let baseline_obj = match baseline_json {
+    Object(m) => m
+    _ => raise GateError("unsupported baseline manifest format")
+  }
+  match baseline_obj.get("format_version") {
+    Some(v) if json_number_eq_int(v, FORMAT_VERSION) => ()
+    _ => raise GateError("unsupported baseline manifest format")
+  }
+  let expected_cmd = Json::array(benchmark_command.map(s => Json::string(s)))
+  match baseline_obj.get("benchmark_command") {
+    Some(v) if v == expected_cmd => ()
+    _ => raise GateError("baseline benchmark command differs from this gate")
+  }
+  match baseline_obj.get("definitions") {
+    Some(v) if check_baseline_definitions(v) => ()
+    _ => raise GateError("baseline benchmark definitions differ from this gate")
+  }
+  let (candidate_revision, candidate_dirty) = committed_revision(
+    candidate,
+    opts.allow_dirty,
+  )
+  let candidate_source_hash = file_sha256(
+    @path.Path(candidate).join(@path.Path(BENCHMARK_SOURCE)).to_string(),
+  )
+  let expected_source_hash = match baseline_obj.get("benchmark_source_sha256") {
+    Some(String(s)) => s
+    _ => raise GateError("baseline manifest missing benchmark_source_sha256")
+  }
+  if candidate_source_hash != expected_source_hash {
+    raise GateError(
+      "benchmark fixture/workload changed; record a new reviewed baseline",
+    )
+  }
+  let baseline_runner = match baseline_obj.get("runner") {
+    Some(r) => parse_runner_json(r)
+    None => raise GateError("baseline manifest missing runner fingerprint")
+  }
+  let current_runner = runner_fingerprint()
+  check_runner(baseline_runner, current_runner)
+  let baseline_revision = match baseline_obj.get("baseline_commit") {
+    Some(String(s)) => s
+    _ => raise GateError("baseline manifest missing baseline_commit")
+  }
+
+  let temporary = @fs.tmpdir(prefix="rtc-mbt-bench-gate-")
+  let mut baseline_tree : String? = None
+  let mut exit_code = 0
+  @async.with_task_group(group => {
+    group.add_defer(() => {
+      match baseline_tree {
+        Some(tree) =>
+          @async.protect_from_cancel(() => remove_worktree(repo, tree)) catch {
+            _ => ()
+          }
+        None => ()
+      }
+      @fs.remove(temporary, recursive=true, allow_missing=true) catch {
+        _ => ()
+      }
+    })
+
+    let tree = create_worktree(repo, baseline_revision, temporary)
+    baseline_tree = Some(tree)
+    let baseline_source_hash = file_sha256(
+      @path.Path(tree).join(@path.Path(BENCHMARK_SOURCE)).to_string(),
+    )
+    if baseline_source_hash != expected_source_hash {
+      raise GateError(
+        "recorded baseline commit does not contain the recorded workload",
+      )
+    }
+
+    for index in 0..<opts.warmups {
+      let order : Array[(String, String)] = if index % 2 == 0 {
+        [("baseline", tree), ("candidate", candidate)]
+      } else {
+        [("candidate", candidate), ("baseline", tree)]
+      }
+      for item in order {
+        let (label, target_tree) = item
+        println("warmup \{label} \{index + 1}/\{opts.warmups}")
+        ignore(benchmark_once(target_tree))
+      }
+    }
+
+    let baseline_samples : Array[SampleResult] = []
+    let candidate_samples : Array[SampleResult] = []
+    for index in 0..<opts.samples {
+      if index % 2 == 0 {
+        println("interleaved sample \{index + 1}/\{opts.samples}: baseline")
+        baseline_samples.push(benchmark_once(tree))
+        println("interleaved sample \{index + 1}/\{opts.samples}: candidate")
+        candidate_samples.push(benchmark_once(candidate))
+      } else {
+        println("interleaved sample \{index + 1}/\{opts.samples}: candidate")
+        candidate_samples.push(benchmark_once(candidate))
+        println("interleaved sample \{index + 1}/\{opts.samples}: baseline")
+        baseline_samples.push(benchmark_once(tree))
+      }
+    }
+
+    let (rows, failed) = compare_aggregate(
+      baseline_samples.map(s => s.metrics),
+      candidate_samples.map(s => s.metrics),
+    )
+    let report = Json::object({
+      "format_version": Json::number(FORMAT_VERSION.to_double()),
+      "baseline_commit": Json::string(baseline_revision),
+      "candidate_commit": Json::string(candidate_revision),
+      "candidate_dirty": Json::boolean(candidate_dirty),
+      "benchmark_source_sha256": Json::string(expected_source_hash),
+      "warmups": Json::number(opts.warmups.to_double()),
+      "sample_count": Json::number(opts.samples.to_double()),
+      "threshold": Json::number(THRESHOLD),
+      "runner": runner_to_json(current_runner),
+      "comparison": Json::array(rows.map(r => row_to_json(r))),
+      "baseline_raw_results": Json::array(
+        baseline_samples.map(s => sample_to_json(s)),
+      ),
+      "candidate_raw_results": Json::array(
+        candidate_samples.map(s => sample_to_json(s)),
+      ),
+      "passed": Json::boolean(!failed),
+    })
+    let output = @path.Path(opts.output).resolve().to_string()
+    write_json(output, report)
+    print_comparison(rows)
+    println("raw comparison written to \{output}")
+    exit_code = if failed { 1 } else { 0 }
+  })
+  exit_code
+}
+
+///|
+async fn command_self_test() -> Int32 {
+  let fixture_lines : Array[String] = []
+  for b in benchmarks {
+    fixture_lines.push(
+      "[moonbit-community/rtc] bench rtc_bench_test.mbt:1 (\"\{b.name}\") ok",
+    )
+    fixture_lines.push("time (mean ± σ)         range (min … max)")
+    fixture_lines.push(
+      "   2.50 µs ±  10.00 ns     2.40 µs … 2.60 µs in 10 × 10 runs",
+    )
+  }
+  let parsed = parse_benchmark_output(fixture_lines.join("\n"))
+  for _, value in parsed {
+    if (value - 2.5e-6).abs() > 1.0e-15 {
+      raise GateError("benchmark parser self-test failed")
+    }
+  }
+  let baseline_metrics : Map[String, Double] = Map([])
+  let candidate_metrics : Map[String, Double] = Map([])
+  for b in benchmarks {
+    baseline_metrics[b.name] = 100.0
+    candidate_metrics[b.name] = if b.kind == "latency" { 121.0 } else { 79.0 }
+  }
+  let (rows, failed) = compare_aggregate([baseline_metrics], [candidate_metrics])
+  let mut all_regressed = true
+  for r in rows {
+    if !r.regression {
+      all_regressed = false
+    }
+  }
+  if !failed || !all_regressed {
+    raise GateError("regression threshold self-test failed")
+  }
+  let fp = runner_fingerprint()
+  if fp.machine == "" || fp.cpu_model == "" {
+    raise GateError("runner fingerprint fields self-test failed")
+  }
+  let base_runner : RunnerFingerprint = {
+    machine: "x86_64",
+    cpu_model: "test CPU",
+    runner_id: "runner-a",
+  }
+  let mismatch_cases : Array[(String, RunnerFingerprint)] = [
+    (
+      "machine",
+      { machine: "aarch64", cpu_model: "test CPU", runner_id: "runner-a", },
+    ),
+    (
+      "cpu_model",
+      { machine: "x86_64", cpu_model: "different CPU", runner_id: "runner-a", },
+    ),
+    (
+      "runner_id",
+      { machine: "x86_64", cpu_model: "test CPU", runner_id: "runner-b", },
+    ),
+  ]
+  for entry in mismatch_cases {
+    let (field, cand) = entry
+    let mut raised = false
+    check_runner(base_runner, cand) catch {
+      GateError(_) => raised = true
+    }
+    if !raised {
+      raise GateError("runner \{field} mismatch self-test failed")
+    }
+  }
+  println("bench-gate self-test: PASS")
+  0
+}
+
+///|
+fn print_global_help() -> Unit {
+  let msg =
+    #|usage: bench-gate.mbtx {record,compare,self-test} ...
+    #|
+    #|Record and compare the rtc.mbt native benchmark baseline.
+    #|
+    #|commands:
+    #|  record              record a committed baseline
+    #|  compare             compare a candidate with the recorded baseline commit
+    #|  self-test           test output parsing and threshold behavior without
+    #|                      benchmarking
+  println(msg)
+}
+
+///|
+fn print_command_help(command : String) -> Unit {
+  if command == "record" {
+    let msg =
+      #|usage: bench-gate.mbtx record [--repo REPO] [--output OUTPUT]
+      #|                              [--warmups WARMUPS] [--samples SAMPLES]
+      #|
+      #|options:
+      #|  --repo REPO
+      #|  --output OUTPUT
+      #|  --warmups WARMUPS
+      #|  --samples SAMPLES
+    println(msg)
+    return
+  }
+  if command == "compare" {
+    let msg =
+      #|usage: bench-gate.mbtx compare [--repo REPO]
+      #|                               [--candidate CANDIDATE]
+      #|                               [--baseline BASELINE] [--output OUTPUT]
+      #|                               [--warmups WARMUPS] [--samples SAMPLES]
+      #|                               [--allow-dirty]
+      #|
+      #|options:
+      #|  --repo REPO          Git repository used to create the baseline worktree
+      #|  --candidate CANDIDATE
+      #|  --baseline BASELINE
+      #|  --output OUTPUT
+      #|  --warmups WARMUPS
+      #|  --samples SAMPLES
+      #|  --allow-dirty        allow an uncommitted candidate; the baseline must
+      #|                       remain committed
+    println(msg)
+    return
+  }
+  println("usage: bench-gate.mbtx self-test")
+}
+
+///|
+fn option_value(
+  args : ArrayView[String],
+  index : Int32,
+  name : String,
+) -> (String, Int32)? raise GateError {
+  let arg = args[index]
+  let prefix = "\{name}="
+  if arg.has_prefix(prefix) {
+    return Some((arg[prefix.length():].to_owned(), 0))
+  }
+  if arg == name {
+    if index + 1 >= args.length() {
+      raise GateError("argument \{name}: expected one argument")
+    }
+    return Some((args[index + 1], 1))
+  }
+  None
+}
+
+///|
+fn parse_int_option(value : String, name : String) -> Int32 raise GateError {
+  @string.parse_int(value) catch {
+    _ => raise GateError("argument \{name}: invalid int value: \{value}")
+  }
+}
+
+///|
+fn parse_options(
+  command : String,
+  args : ArrayView[String],
+) -> CommandOptions raise GateError {
+  let parsed : CommandOptions = {
+    command,
+    repo: None,
+    candidate: None,
+    baseline: "benchmarks/baseline.json",
+    output: if command == "record" {
+      "benchmarks/baseline.json"
+    } else {
+      "benchmarks/last-comparison.json"
+    },
+    warmups: MIN_WARMUPS,
+    samples: MIN_SAMPLES,
+    allow_dirty: false,
+    help: false,
+  }
+  let mut index = 0
+  while index < args.length() {
+    let arg = args[index]
+    if arg == "-h" || arg == "--help" {
+      parsed.help = true
+      index += 1
+      continue
+    }
+    match option_value(args, index, "--repo") {
+      Some((v, c)) => {
+        parsed.repo = Some(v)
+        index += 1 + c
+        continue
+      }
+      None => ()
+    }
+    match option_value(args, index, "--output") {
+      Some((v, c)) => {
+        parsed.output = v
+        index += 1 + c
+        continue
+      }
+      None => ()
+    }
+    match option_value(args, index, "--warmups") {
+      Some((v, c)) => {
+        parsed.warmups = parse_int_option(v, "--warmups")
+        index += 1 + c
+        continue
+      }
+      None => ()
+    }
+    match option_value(args, index, "--samples") {
+      Some((v, c)) => {
+        parsed.samples = parse_int_option(v, "--samples")
+        index += 1 + c
+        continue
+      }
+      None => ()
+    }
+    if command == "compare" {
+      match option_value(args, index, "--candidate") {
+        Some((v, c)) => {
+          parsed.candidate = Some(v)
+          index += 1 + c
+          continue
+        }
+        None => ()
+      }
+      match option_value(args, index, "--baseline") {
+        Some((v, c)) => {
+          parsed.baseline = v
+          index += 1 + c
+          continue
+        }
+        None => ()
+      }
+      if arg == "--allow-dirty" {
+        parsed.allow_dirty = true
+        index += 1
+        continue
+      }
+    }
+    raise GateError("unrecognized argument: \{arg}")
+  }
+  parsed
+}
+
+///|
+fn parse_args(args : ArrayView[String]) -> CommandOptions raise GateError {
+  if args.is_empty() {
+    raise GateError("a command is required: record, compare, or self-test")
+  }
+  if args[0] == "-h" || args[0] == "--help" {
+    return {
+      command: "",
+      repo: None,
+      candidate: None,
+      baseline: "",
+      output: "",
+      warmups: MIN_WARMUPS,
+      samples: MIN_SAMPLES,
+      allow_dirty: false,
+      help: true,
+    }
+  }
+  let command = args[0]
+  if command != "record" && command != "compare" && command != "self-test" {
+    raise GateError("unknown command: \{command}")
+  }
+  let remaining = args[1:]
+  if command == "self-test" {
+    if remaining.length() == 1 &&
+      (remaining[0] == "-h" || remaining[0] == "--help") {
+      return {
+        command,
+        repo: None,
+        candidate: None,
+        baseline: "",
+        output: "",
+        warmups: MIN_WARMUPS,
+        samples: MIN_SAMPLES,
+        allow_dirty: false,
+        help: true,
+      }
+    }
+    if !remaining.is_empty() {
+      raise GateError("unrecognized argument: \{remaining[0]}")
+    }
+    return {
+      command,
+      repo: None,
+      candidate: None,
+      baseline: "",
+      output: "",
+      warmups: MIN_WARMUPS,
+      samples: MIN_SAMPLES,
+      allow_dirty: false,
+      help: false,
+    }
+  }
+  parse_options(command, remaining)
+}
+
+///|
+fn main {
+  @signal.set_global_cancellation_signals([@signal.SIGINT, @signal.SIGTERM])
+  let mut exit_code = 0
+  try {
+    let parsed = parse_args(@env.args()[1:])
+    if parsed.help {
+      if parsed.command == "" {
+        print_global_help()
+      } else {
+        print_command_help(parsed.command)
+      }
+      return
+    }
+    exit_code = if parsed.command == "record" {
+      command_record(parsed)
+    } else if parsed.command == "compare" {
+      command_compare(parsed)
+    } else {
+      command_self_test()
+    }
+  } catch {
+    GateError(msg) => {
+      @stdio.stderr.text.write("bench-gate: \{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(2)
+    }
+    err => {
+      @stdio.stderr.text.write("bench-gate: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(2)
+    }
+  }
+  if exit_code != 0 {
+    @env.exit(exit_code)
+  }
+}

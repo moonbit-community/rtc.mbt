@@ -152,7 +152,7 @@ jobs:
 
       - name: Verify upstream inventory
         run: |
-          scripts/audit-upstream.mjs \
+          moon run --target native scripts/audit-upstream.mbtx -- \
             --upstream upstream/rtc \
             --write-ledger docs/upstream-coverage.json
           git diff --exit-code -- docs/upstream-coverage.json
@@ -161,7 +161,7 @@ jobs:
         run: moon fmt --check
 
       - name: Check snapshot installation retries
-        run: python3 scripts/test-ci-snapshot-retry.py
+        run: moon run --target native scripts/test-ci-snapshot-retry.mbtx
 
       - name: Strict C shim compile
         run: |
@@ -187,7 +187,7 @@ jobs:
           cargo build --locked --manifest-path interop/rust-peer/Cargo.toml
 
       - name: Run Rust DataChannel and audio/video interoperability in both roles
-        run: scripts/test-rust-interop
+        run: moon run --target native scripts/test-rust-interop.mbtx
 
       - name: Install pinned Playwright and Chromium revision
         working-directory: interop/chromium
@@ -196,10 +196,10 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run Chromium DataChannel and audio/video interoperability in both roles
-        run: scripts/test-chromium-interop
+        run: moon run --target native scripts/test-chromium-interop.mbtx
 
       - name: Run DataChannel through digest-pinned coturn
-        run: scripts/test-coturn-interop
+        run: moon run --target native scripts/test-coturn-interop.mbtx
 
       - name: Archive coturn log
         if: always()
@@ -230,11 +230,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install pinned Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.3.0
-
       - name: Install native dependencies
         run: |
           sudo apt-get update
@@ -258,7 +253,7 @@ jobs:
         run: moon update
 
       - name: Run C stubs and native test entries under ASan
-        run: scripts/run-asan.mjs
+        run: moon run --target native scripts/run-asan.mbtx
 
       - name: Archive ASan build identity
         if: ${{ always() && steps.asan-identity.outcome == 'success' }}

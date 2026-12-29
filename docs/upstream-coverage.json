@@ -14962,9 +14962,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_kind_negotiates_non_first_codec",
       "status": "mapped_to_conformance_group",
@@ -14981,9 +14981,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_track_negotiates_non_first_codec",
       "status": "mapped_to_conformance_group",
@@ -15000,9 +15000,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_track_negotiates_non_first_codec",
       "status": "mapped_to_conformance_group",
@@ -15019,9 +15019,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_kind_preserves_simulcast",
       "status": "mapped_to_conformance_group",
@@ -15038,9 +15038,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_track_preserves_simulcast",
       "status": "mapped_to_conformance_group",
@@ -15057,9 +15057,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_track_preserves_simulcast",
       "status": "mapped_to_conformance_group",
@@ -15076,9 +15076,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_kind_rejects_invalid_rid_mix",
       "status": "mapped_to_conformance_group",
@@ -15095,9 +15095,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_transceiver_from_track_rejects_invalid_rid_mix",
       "status": "mapped_to_conformance_group",
@@ -15114,9 +15114,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_add_track_rejects_invalid_rid_mix",
       "status": "mapped_to_conformance_group",
@@ -15133,9 +15133,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_default_codecs_negotiate_rtx",
       "status": "mapped_to_conformance_group",
@@ -15152,9 +15152,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_close_interop",
       "status": "mapped_to_conformance_group",
@@ -15171,9 +15171,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_close_by_webrtc_interop",
       "status": "mapped_to_conformance_group",
@@ -15190,9 +15190,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_create_rtc_to_webrtc",
       "status": "mapped_to_conformance_group",
@@ -15209,9 +15209,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_rtc_to_webrtc",
       "status": "mapped_to_conformance_group",
@@ -15228,9 +15228,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_negotiated_data_channel_bidirectional_messaging",
       "status": "mapped_to_conformance_group",
@@ -15247,9 +15247,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_outstanding_bytes_tracks_send_and_drains",
       "status": "mapped_to_conformance_group",
@@ -15266,9 +15266,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "firefox_simulcast_offer_answer",
       "status": "mapped_to_conformance_group",
@@ -15285,9 +15285,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "simulcast_recv_order_follows_simulcast_attribute_not_rid_lines",
       "status": "mapped_to_conformance_group",
@@ -15304,9 +15304,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_host_candidate_event_emission",
       "status": "mapped_to_conformance_group",
@@ -15323,9 +15323,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_srflx_candidate_event_emission",
       "status": "mapped_to_conformance_group",
@@ -15342,9 +15342,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_multiple_candidates_events",
       "status": "mapped_to_conformance_group",
@@ -15361,9 +15361,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_ice_restart_by_rtc_interop",
       "status": "mapped_to_conformance_group",
@@ -15380,9 +15380,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_ice_restart_interop",
       "status": "mapped_to_conformance_group",
@@ -15399,9 +15399,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_ice_tcp_active_passive_connection",
       "status": "mapped_to_conformance_group",
@@ -15418,9 +15418,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_ice_tcp_passive_accepts_connection",
       "status": "mapped_to_conformance_group",
@@ -15437,9 +15437,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_tcp_framing_partial_reads",
       "status": "mapped_to_conformance_group",
@@ -15456,9 +15456,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_ice_tcp_bidirectional_data_channel",
       "status": "mapped_to_conformance_group",
@@ -15475,9 +15475,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_custom_interceptor_registry_with_rtcp_reports",
       "status": "mapped_to_conformance_group",
@@ -15494,9 +15494,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_sender_report_generation_on_rtp_send",
       "status": "mapped_to_conformance_group",
@@ -15513,9 +15513,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_register_default_interceptors_helper",
       "status": "mapped_to_conformance_group",
@@ -15532,9 +15532,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_mdns_query_only_webrtc_offerer_rtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15551,9 +15551,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_mdns_query_and_gather_webrtc_offerer_rtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15570,9 +15570,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_mdns_query_only_rtc_offerer_webrtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15589,9 +15589,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_mdns_query_and_gather_rtc_offerer_webrtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15608,9 +15608,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_media_only_negotiation_does_not_start_sctp",
       "status": "mapped_to_conformance_group",
@@ -15627,9 +15627,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_video_only_webrtc_offerer_rtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15646,9 +15646,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_sdp_answer_rejects_audio_correctly",
       "status": "mapped_to_conformance_group",
@@ -15665,9 +15665,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_offer_answer_rtc_to_rtc",
       "status": "mapped_to_conformance_group",
@@ -15684,9 +15684,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_one_media_section_rtc_to_rtc_simulcast",
       "status": "mapped_to_conformance_group",
@@ -15703,9 +15703,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_one_media_section_rtc_to_rtc_unicast",
       "status": "mapped_to_conformance_group",
@@ -15722,9 +15722,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "polite_peer_glare_recovery_with_local_offer_rollback",
       "status": "mapped_to_conformance_group",
@@ -15741,9 +15741,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "glare_recovery_with_remote_offer_rollback",
       "status": "mapped_to_conformance_group",
@@ -15760,9 +15760,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_play_from_disk_rtc_set_remote_before_add_track",
       "status": "mapped_to_conformance_group",
@@ -15779,9 +15779,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_play_from_disk_vpx_rtc_to_webrtc",
       "status": "mapped_to_conformance_group",
@@ -15798,9 +15798,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_reflect_rtc_to_webrtc",
       "status": "mapped_to_conformance_group",
@@ -15817,9 +15817,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_reflect_webrtc_to_rtc",
       "status": "mapped_to_conformance_group",
@@ -15836,9 +15836,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_renegotiation_no_duplicate_mids",
       "status": "mapped_to_conformance_group",
@@ -15855,9 +15855,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_rtcp_processing_webrtc_offerer_rtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15874,9 +15874,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_rtcp_processing_rtc_offerer_webrtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -15893,9 +15893,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_rtcp_processing_rtc_sender_receives_feedback",
       "status": "mapped_to_conformance_group",
@@ -15912,9 +15912,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_save_to_disk_vpx_webrtc_to_rtc",
       "status": "mapped_to_conformance_group",
@@ -15931,9 +15931,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_set_direction_updates_negotiation_needed_flag",
       "status": "mapped_to_conformance_group",
@@ -15950,9 +15950,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_simulcast_rtc_to_rtc",
       "status": "mapped_to_conformance_group",
@@ -15969,9 +15969,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_simulcast_rtc_to_webrtc",
       "status": "mapped_to_conformance_group",
@@ -15988,9 +15988,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_simulcast_webrtc_to_rtc",
       "status": "mapped_to_conformance_group",
@@ -16007,9 +16007,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_data_channel_statistics_collection",
       "status": "mapped_to_conformance_group",
@@ -16026,9 +16026,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_transport_statistics_collection",
       "status": "mapped_to_conformance_group",
@@ -16045,9 +16045,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_stats_report_completeness",
       "status": "mapped_to_conformance_group",
@@ -16064,9 +16064,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_stats_json_serialization",
       "status": "mapped_to_conformance_group",
@@ -16083,9 +16083,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_get_stats_selector_none_complete",
       "status": "mapped_to_conformance_group",
@@ -16102,9 +16102,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_get_stats_selector_sender_filtering",
       "status": "mapped_to_conformance_group",
@@ -16121,9 +16121,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_get_stats_selector_receiver_filtering",
       "status": "mapped_to_conformance_group",
@@ -16140,9 +16140,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_get_stats_selector_filtering_behavior",
       "status": "mapped_to_conformance_group",
@@ -16159,9 +16159,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_get_stats_selector_subset_property",
       "status": "mapped_to_conformance_group",
@@ -16178,9 +16178,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_trickle_ice_webrtc_offerer_rtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -16197,9 +16197,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "test_trickle_ice_rtc_offerer_webrtc_answerer",
       "status": "mapped_to_conformance_group",
@@ -17370,9 +17370,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "codec_negotiation",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17388,9 +17388,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "data_channels_close_by_rtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17406,9 +17406,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "data_channels_close_by_webrtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17424,9 +17424,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "data_channels_create_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17442,9 +17442,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "data_channels_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17460,9 +17460,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "data_channels_negotiated_rtc2rtc",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17478,9 +17478,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "firefox_simulcast_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17496,9 +17496,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "ice_candidate_events_test",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17514,9 +17514,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "ice_restart_by_rtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17532,9 +17532,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "ice_restart_by_webrtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17550,9 +17550,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "ice_tcp_active_passive",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17568,9 +17568,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "interceptor_rtcp_reports_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17586,9 +17586,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "mdns_query_and_gather_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17604,9 +17604,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "media_only_negotiation_no_sctp",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17622,9 +17622,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "media_rejection_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17640,9 +17640,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "offer_answer_rtc2rtc",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17658,9 +17658,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "one_media_section_rtc_to_rtc_simulcast",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17676,9 +17676,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "one_media_section_rtc_to_rtc_unicast",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17694,9 +17694,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "perfect_negotiation_rollback",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17712,9 +17712,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "play_from_disk_rtc_set_remote_before_add_track_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17730,9 +17730,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "play_from_disk_vpx_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17748,9 +17748,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "reflect_rtc_to_webrtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17766,9 +17766,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "reflect_webrtc_to_rtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17784,9 +17784,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "renegotiation_duplicate_mid",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17802,9 +17802,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "rtcp_processing_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17820,9 +17820,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "save_to_disk_vpx_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17838,9 +17838,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "set_direction_negotiation_needed",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17856,9 +17856,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "simulcast_rtc_to_rtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17874,9 +17874,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "simulcast_rtc_to_webrtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17892,9 +17892,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "simulcast_webrtc_to_rtc_interop",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17910,9 +17910,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "statistics_rtc_to_rtc",
       "status": "mapped_to_virtual_network_or_interop",
@@ -17928,9 +17928,9 @@
         "rtc_bench_test.mbt",
         "runtime/async/driver_test.mbt",
         "runtime/async/driver_wbtest.mbt",
-        "scripts/test-chromium-interop",
-        "scripts/test-coturn-interop",
-        "scripts/test-rust-interop"
+        "scripts/test-chromium-interop.mbtx",
+        "scripts/test-coturn-interop.mbtx",
+        "scripts/test-rust-interop.mbtx"
       ],
       "name": "trickle_ice_interop",
       "status": "mapped_to_virtual_network_or_interop",

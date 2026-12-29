@@ -85,18 +85,18 @@ checkout at the commit recorded in [`UPSTREAM.md`](UPSTREAM.md).
 moon fmt --check
 moon check --target native --warn-list +73
 moon test --target native
-scripts/test-rust-interop
-scripts/test-chromium-interop
-scripts/test-coturn-interop
-scripts/audit-upstream.mjs \
+moon run --target native scripts/test-rust-interop.mbtx
+moon run --target native scripts/test-chromium-interop.mbtx
+moon run --target native scripts/test-coturn-interop.mbtx
+moon run --target native scripts/audit-upstream.mbtx -- \
   --upstream /path/to/webrtc-rs-rtc \
   --write-ledger docs/upstream-coverage.json
 moon bench --release --target native --no-parallelize
 moon info
 ```
 
-The ASan entry point is `scripts/run-asan.mjs`. The performance gate is
-`scripts/bench-gate.mjs`. Its committed
+The ASan entry point is `moon run --target native scripts/run-asan.mbtx`. The performance gate is
+`moon run --target native scripts/bench-gate.mbtx`. Its committed
 [`benchmarks/baseline.json`](benchmarks/baseline.json) binds the fixed
 workloads and 20 raw samples to clean commit
 `29f4ff26dcb507715a0bfdacd58a0a3b48f3c776`. See

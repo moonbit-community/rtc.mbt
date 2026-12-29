@@ -1,0 +1,402 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/signal",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Run every native rtc.mbt test under AddressSanitizer.
+///
+/// Temporarily injects ASan flags into every repository package that contains
+/// tests and every package that declares native C stubs, selecting the system
+/// allocator so ASan can observe allocations. All modified repository files
+/// are restored in a deferred cleanup block, including on test failure or
+/// interruption.
+const ASAN_FLAGS : String = "-g -fsanitize=address -fno-omit-frame-pointer"
+
+///|
+priv suberror RunnerError {
+  RunnerError(String)
+}
+
+///|
+priv struct PackageTarget {
+  path : String
+  generated : Bool
+  stub : Bool
+}
+
+///|
+priv struct ParsedArgs {
+  mut repo_root : String?
+  mut package_name : String?
+  mut help : Bool
+}
+
+///|
+async fn is_file(file_path : String) -> Bool {
+  (@fs.kind(file_path) catch { _ => return false }) == Regular
+}
+
+///|
+async fn find_repo_root() -> String {
+  let mut dir = @path.Path(@env.current_dir().unwrap_or(".")).resolve()
+  while true {
+    if is_file(dir.join(@path.Path("moon.mod")).to_string()) ||
+      is_file(dir.join(@path.Path("moon.mod.json")).to_string()) {
+      return dir.to_string()
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      break
+    }
+    dir = parent
+  }
+  @path.Path(@env.current_dir().unwrap_or(".")).resolve().to_string()
+}
+
+///|
+fn find_options_close(text : String) -> Int32? raise RunnerError {
+  let marker = "options("
+  let start = match text.find(marker) {
+    Some(idx) => idx
+    None => return None
+  }
+  let mut depth = 1
+  let mut index = start + marker.length()
+  let mut quote : UInt16? = None
+  let mut escaped = false
+  while index < text.length() {
+    let ch = text[index]
+    match quote {
+      Some(q) =>
+        if escaped {
+          escaped = false
+        } else if ch == '\\' {
+          escaped = true
+        } else if ch == q {
+          quote = None
+        }
+      None =>
+        if ch == '"' || ch == '\'' {
+          quote = Some(ch)
+        } else if ch == '(' {
+          depth += 1
+        } else if ch == ')' {
+          depth -= 1
+          if depth == 0 {
+            return Some(index)
+          }
+        }
+    }
+    index += 1
+  }
+  raise RunnerError("unterminated options(...) block")
+}
+
+///|
+fn link_entry(generated : Bool, stub : Bool) -> String {
+  let fields : Array[String] = []
+  if generated {
+    fields.push("      \"cc-flags\": \"\{ASAN_FLAGS}\",")
+  }
+  if stub {
+    fields.push("      \"stub-cc-flags\": \"\{ASAN_FLAGS}\",")
+  }
+  let lines : Array[String] = ["  link: {", "    \"native\": {"]
+  for field in fields {
+    lines.push(field)
+  }
+  lines.push("    },")
+  lines.push("  },")
+  lines.join("\n")
+}
+
+///|
+fn patch_package(
+  text : String,
+  generated : Bool,
+  stub : Bool,
+) -> String raise RunnerError {
+  if !generated && !stub {
+    return text
+  }
+  if text.contains("link:") || text.contains("\"link\":") {
+    raise RunnerError(
+      "ASan runner cannot safely merge an existing link block; extend scripts/run-asan.mbtx before adding permanent link flags",
+    )
+  }
+  let entry = link_entry(generated, stub)
+  match find_options_close(text) {
+    None => {
+      let separator = if text.has_suffix("\n") { "" } else { "\n" }
+      "\{text}\{separator}\noptions(\n\{entry}\n)\n"
+    }
+    Some(close) => {
+      let prefix = text[:close].to_owned()
+      let suffix = text[close:].to_owned()
+      let stripped = prefix.trim_end()
+      let insertion = if stripped.has_suffix("(") || stripped.has_suffix(",") {
+        "\n\{entry}\n"
+      } else {
+        ",\n\{entry}\n"
+      }
+      prefix + insertion + suffix
+    }
+  }
+}
+
+///|
+async fn package_roles(
+  package_path : String,
+  exec_re : @string.Regex,
+) -> (Bool, Bool) {
+  let text = @fs.read_text(package_path)
+  let directory = @path.Path(package_path).dirname().to_string()
+  let mut has_test = false
+  for entry in @fs.readdir(directory, include_hidden=true) {
+    if entry.has_suffix("_test.mbt") {
+      has_test = true
+      break
+    }
+  }
+  let generated = has_test ||
+    text.contains("\"is-main\": true") ||
+    text.contains("is_main: true") ||
+    exec_re.execute(text) is Some(_)
+  let stub = text.contains("\"native-stub\"")
+  (generated, stub)
+}
+
+///|
+async fn collect_package_files(
+  directory : String,
+  result : Array[String],
+) -> Unit {
+  for name in @fs.readdir(directory, include_hidden=true, sort=true) {
+    if name == "_build" || name == ".mooncakes" || name == ".git" {
+      continue
+    }
+    let full = @path.Path(directory).join(@path.Path(name)).to_string()
+    let kind = @fs.kind(full, follow_symlink=false) catch { _ => continue }
+    match kind {
+      Directory => collect_package_files(full, result)
+      Regular if name == "moon.pkg" => result.push(full)
+      _ => ()
+    }
+  }
+}
+
+///|
+fn compare_lex(a : String, b : String) -> Int32 {
+  let min_len = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<min_len {
+    if a[i] != b[i] {
+      return a[i].to_int() - b[i].to_int()
+    }
+  }
+  a.length() - b.length()
+}
+
+///|
+async fn select_packages(root : String) -> Array[PackageTarget] {
+  let package_files : Array[String] = []
+  collect_package_files(root, package_files)
+  package_files.sort_by(compare_lex)
+  let exec_re = @string.Regex(
+    "pkgtype[ \\t\\r\\n]*\\([ \\t\\r\\n]*kind[ \\t\\r\\n]*:[ \\t\\r\\n]*\"executable\"[ \\t\\r\\n]*\\)",
+  )
+  let selected : Array[PackageTarget] = []
+  for package_path in package_files {
+    let (generated, stub) = package_roles(package_path, exec_re)
+    if generated || stub {
+      selected.push({ path: package_path, generated, stub, })
+    }
+  }
+  selected
+}
+
+///|
+fn print_help() -> Unit {
+  let msg =
+    #|usage: run-asan.mbtx [--repo-root REPO_ROOT] [--package PACKAGE]
+    #|
+    #|options:
+    #|  -h, --help            show this help message and exit
+    #|  --repo-root REPO_ROOT
+    #|  --package PACKAGE     Limit moon test to one package while diagnosing a
+    #|                        sanitizer failure.
+  println(msg)
+}
+
+///|
+fn option_value(
+  args : ArrayView[String],
+  index : Int32,
+  name : String,
+) -> (String, Int32)? raise RunnerError {
+  let arg = args[index]
+  let prefix = "\{name}="
+  if arg.has_prefix(prefix) {
+    return Some((arg[prefix.length():].to_owned(), 0))
+  }
+  if arg == name {
+    if index + 1 >= args.length() {
+      raise RunnerError("argument \{name}: expected one argument")
+    }
+    return Some((args[index + 1], 1))
+  }
+  None
+}
+
+///|
+fn parse_args(args : ArrayView[String]) -> ParsedArgs raise RunnerError {
+  let parsed : ParsedArgs = {
+    repo_root: None,
+    package_name: None,
+    help: false,
+  }
+  let mut index = 0
+  while index < args.length() {
+    let arg = args[index]
+    if arg == "-h" || arg == "--help" {
+      parsed.help = true
+      index += 1
+      continue
+    }
+    match option_value(args, index, "--repo-root") {
+      Some((value, consumed)) => {
+        parsed.repo_root = Some(value)
+        index += 1 + consumed
+        continue
+      }
+      None => ()
+    }
+    match option_value(args, index, "--package") {
+      Some((value, consumed)) => {
+        parsed.package_name = Some(value)
+        index += 1 + consumed
+        continue
+      }
+      None => ()
+    }
+    raise RunnerError("unrecognized argument: \{arg}")
+  }
+  parsed
+}
+
+///|
+fn main {
+  @signal.set_global_cancellation_signals([@signal.SIGINT, @signal.SIGTERM])
+  let mut exit_code = 0
+  try {
+    let parsed = parse_args(@env.args()[1:])
+    if parsed.help {
+      print_help()
+      return
+    }
+    let root_raw = match parsed.repo_root {
+      Some(r) => @path.Path(r).resolve().to_string()
+      None => find_repo_root()
+    }
+    let root_path = @path.Path(root_raw)
+    if !is_file(root_path.join(@path.Path("moon.mod")).to_string()) &&
+      !is_file(root_path.join(@path.Path("moon.mod.json")).to_string()) {
+      raise RunnerError("not a MoonBit module: \{root_raw}")
+    }
+    if !(@async.platform is Linux) {
+      raise RunnerError("the initial rtc.mbt ASan runner supports Linux only")
+    }
+    let packages = select_packages(root_raw)
+    if packages.is_empty() {
+      raise RunnerError("no test or native-stub packages found")
+    }
+
+    let snapshots : Array[(String, String)] = []
+    for pkg in packages {
+      snapshots.push((pkg.path, @fs.read_text(pkg.path)))
+    }
+
+    let extra_env : Map[String, String] = {
+      "MOONBIT_NEW_NATIVE": "0",
+      "MOONBIT_ALLOCATOR": "system",
+      "ASAN_OPTIONS": "detect_leaks=1:fast_unwind_on_malloc=0:halt_on_error=1",
+    }
+
+    @async.with_task_group(group => {
+      group.add_defer(() => {
+        for snap in snapshots {
+          let (pkg_path, original) = snap
+          @async.protect_from_cancel(() => {
+            @fs.write_text(pkg_path, original, create_mode=CreateOrTruncate)
+          }) catch {
+            _ => ()
+          }
+        }
+        println("restored package files")
+      })
+
+      for i, pkg in packages {
+        let (_, original) = snapshots[i]
+        let patched = patch_package(original, pkg.generated, pkg.stub)
+        @fs.write_text(pkg.path, patched, create_mode=CreateOrTruncate)
+        let roles : Array[String] = []
+        if pkg.generated {
+          roles.push("test-entry")
+        }
+        if pkg.stub {
+          roles.push("native-stub")
+        }
+        let rel = @path.Path(pkg.path).relative(base=root_path).to_string()
+        let role_str = roles.join("/")
+        println("ASan flags: \{rel} (\{role_str})")
+      }
+
+      let cmd_args : Array[String] = ["test"]
+      match parsed.package_name {
+        Some(pkg_name) => cmd_args.push(pkg_name)
+        None => ()
+      }
+      cmd_args.push("--target")
+      cmd_args.push("native")
+      cmd_args.push("--no-parallelize")
+      cmd_args.push("-v")
+
+      let result = @process.run(
+        "moon",
+        cmd_args,
+        cwd=root_raw,
+        extra_env~,
+        inherit_env=true,
+        stdin=Inherit,
+        stdout=Inherit,
+        stderr=Inherit,
+        accepted_exit_code=_ => true,
+      )
+      exit_code = result.exit_code
+    })
+  } catch {
+    RunnerError(msg) => {
+      @stdio.stderr.text.write("error: \{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(2)
+    }
+    err => {
+      @stdio.stderr.text.write("error: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(2)
+    }
+  }
+  if exit_code != 0 {
+    @env.exit(exit_code)
+  }
+}
