@@ -1,8 +1,8 @@
 import {
-  "moonbitlang/async" @async_runtime,
-  "moonbitlang/async/http",
-  "moonbitlang/async/socket",
-  "moonbitlang/async/websocket",
+  "moonbitlang/core/async" @async_runtime,
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/websocket",
 }
 
 supported_targets = "-all+native"

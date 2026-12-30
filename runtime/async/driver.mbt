@@ -116,8 +116,8 @@ fn DriverStream::close(self : DriverStream) -> Unit {
 ///|
 async fn DriverStream::read_some(self : DriverStream) -> Bytes? {
   match self {
-    Plain(socket) => socket.read_some(max_len=65536)
-    Secure(tls, _) => tls.read_some(max_len=65536)
+    Plain(socket) => socket.read()
+    Secure(tls, _) => tls.read()
   }
 }
 
@@ -483,34 +483,27 @@ fn async_address(
 
 ///|
 fn rtc_address(address : @socket.Addr) -> @rtc.SocketAddress raise DriverError {
-  let port = address.port()
-  if port < 0 || port > 65535 {
-    raise Io("socket port is out of range")
+  match address.ip {
+    Ipv4(ip) =>
+      @rtc.SocketAddress::new(
+        address=@rtc.IpAddress::v4(
+          (ip >> 24).to_byte(),
+          (ip >> 16).to_byte(),
+          (ip >> 8).to_byte(),
+          ip.to_byte(),
+        ),
+        port=address.port,
+      )
+    Ipv6(bytes, scope_id~) => {
+      if scope_id != 0U {
+        raise Io("scoped IPv6 addresses are not supported by the async driver")
+      }
+      let ip = @rtc.IpAddress::v6(bytes) catch {
+        _ => raise Io("invalid IPv6 socket address")
+      }
+      @rtc.SocketAddress::new(address=ip, port=address.port)
+    }
   }
-  if !address.is_ipv6() {
-    let ip = address.ip()
-    return @rtc.SocketAddress::new(
-      address=@rtc.IpAddress::v4(
-        (ip >> 24).to_byte(),
-        (ip >> 16).to_byte(),
-        (ip >> 8).to_byte(),
-        ip.to_byte(),
-      ),
-      port=port.to_uint16(),
-    )
-  }
-  let rendered = address.to_string()
-  guard rendered.strip_prefix("[") is Some(without_open) else {
-    raise Io("invalid IPv6 socket address")
-  }
-  let parts = without_open.split("]:").to_array()
-  if parts.length() != 2 || parts[0].contains("%") {
-    raise Io("scoped IPv6 addresses are not supported by the async driver")
-  }
-  let ip = @rtc.IpAddress::parse(parts[0].to_owned()) catch {
-    _ => raise Io("cannot parse IPv6 socket address")
-  }
-  @rtc.SocketAddress::new(address=ip, port=port.to_uint16())
 }
 
 ///|
@@ -527,7 +520,7 @@ async fn bind_socket(
     Cancelled => raise Cancelled
     _ => raise Io("failed to bind UDP host candidate")
   }
-  if socket.addr != address {
+  if socket.local_addr() != address {
     socket.close()
     raise Io("UDP socket bound to an unexpected address")
   }
@@ -559,7 +552,7 @@ async fn send_datagram(
   try {
     match
       @async_runtime.handle_cancellation(() => {
-        bound.socket.sendto(datagram.payload, peer)
+        bound.socket.send(datagram.payload, peer)
       }) {
       Some(_) => ()
       None => raise Cancelled
@@ -576,19 +569,17 @@ async fn receive_loop(
   bound : BoundSocket,
   receive_mtu : Int32,
 ) -> Unit raise DriverError {
-  let buffer : FixedArray[Byte] = FixedArray::make(receive_mtu, b'\x00')
   for ;; {
-    let (length, peer) = try {
+    let (payload, peer) = try {
       match
-        @async_runtime.handle_cancellation(() => bound.socket.recvfrom(buffer)) {
+        @async_runtime.handle_cancellation(() => {
+          bound.socket.recv(max_len=receive_mtu)
+        }) {
         Some(result) => result
         None => return
       }
     } catch {
       _ => raise Io("UDP receive failed")
-    }
-    if length < 0 {
-      raise Io("UDP receive returned a negative length")
     }
     let now = driver_now()
     let datagram : @rtc.InboundDatagram = {
@@ -599,7 +590,7 @@ async fn receive_loop(
         ecn: None,
         protocol: Udp,
       },
-      payload: buffer.unsafe_reinterpret_as_bytes()[0:length].to_owned(),
+      payload,
     }
     put_network_input(shared, Inbound(datagram)) catch {
       Closed => return
@@ -652,8 +643,8 @@ async fn secure_stream(
     match
       @async_runtime.handle_cancellation(() => {
         match server_name {
-          Some(host) => @tls.Tls::client(socket, host~)
-          None => @tls.Tls::client(socket)
+          Some(host) => @tls.Tls::client(socket, host~, require_shutdown=false)
+          None => @tls.Tls::client(socket, require_shutdown=false)
         }
       }) {
       Some(secure) => secure
@@ -759,7 +750,7 @@ async fn outgoing_stream_loop(
       return
     }
   }
-  let actual_local = rtc_address(socket.addr) catch {
+  let actual_local = rtc_address(socket.local_addr()) catch {
     _ => {
       socket.close()
       report_connection_error(
@@ -822,10 +813,10 @@ async fn accept_stream_loop(
   shared : Shared,
   runtime : StreamRuntime,
   bound : BoundListener,
-  group : @async_runtime.TaskGroup[Unit],
+  group : @async_runtime.TaskGroup,
 ) -> Unit raise DriverError {
   for ;; {
-    let (socket, peer_address) = try {
+    let socket = try {
       match @async_runtime.handle_cancellation(() => bound.server.accept()) {
         Some(result) => result
         None => return
@@ -838,7 +829,7 @@ async fn accept_stream_loop(
           return
         }
     }
-    let peer = rtc_address(peer_address) catch {
+    let peer = rtc_address(socket.remote_addr()) catch {
       _ => {
         socket.close()
         continue
@@ -956,7 +947,7 @@ async fn Driver::flush_core(
   self : Driver,
   sockets : Array[BoundSocket],
   runtime : StreamRuntime,
-  group : @async_runtime.TaskGroup[Unit],
+  group : @async_runtime.TaskGroup,
 ) -> Unit raise DriverError {
   while self.core.poll_io_action() is Some(action) {
     match action {
@@ -1012,7 +1003,7 @@ async fn Driver::flush_core(
         }
         let actual_address = {
           errdefer server.close()
-          rtc_address(server.addr)
+          rtc_address(server.local_addr())
         }
         if actual_address != local_address {
           server.close()
@@ -1242,7 +1233,7 @@ async fn Driver::main_loop(
   self : Driver,
   sockets : Array[BoundSocket],
   runtime : StreamRuntime,
-  group : @async_runtime.TaskGroup[Unit],
+  group : @async_runtime.TaskGroup,
 ) -> Unit raise DriverError {
   self.flush_core(sockets, runtime, group)
   while !self.shared.closing {

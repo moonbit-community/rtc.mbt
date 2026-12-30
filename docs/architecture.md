@@ -15,7 +15,7 @@ rtc facade
 ├── media ── rtp, rtcp
 └── transport
 
-runtime/async ── rtc facade, transport, moonbitlang/async
+runtime/async ── rtc facade, transport, moonbitlang/core/async
 ```
 
 `transport` owns the concrete cross-package types: monotonic and wall-clock
