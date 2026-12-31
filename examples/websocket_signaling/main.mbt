@@ -70,7 +70,7 @@ fn main {
   let address = @socket.Addr::parse("127.0.0.1:9001")
   println("RTC signaling relay listening on ws://127.0.0.1:9001")
   let server = @http.Server(address)
-  server.run_forever() <| ((request, _, connection) => {
+  server.run_forever() <| ((request, connection) => {
     let websocket = @websocket.from_http_server(request, connection)
     let subscriber = hub.subscribe()
     defer {
@@ -83,7 +83,7 @@ fn main {
         for ;; {
           let message = websocket.recv()
           match message.kind {
-            Text => hub.broadcast(subscriber.id, message.read_all().text())
+            Text => hub.broadcast(subscriber.id, message.text.read_all())
             Binary =>
               websocket.send_close(
                 code=UnsupportedData,

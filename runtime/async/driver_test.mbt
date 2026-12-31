@@ -95,7 +95,7 @@ async fn NetworkTestDiagnostics::run(
 ///|
 async fn NetworkTestDiagnostics::with_group(
   self : NetworkTestDiagnostics,
-  body : async (@async_runtime.TaskGroup[Unit]) -> Unit,
+  body : async (@async_runtime.TaskGroup) -> Unit,
   timeout_ms~ : Int32 = 60000,
   report_failure~ : Bool = true,
 ) -> Unit {
@@ -148,8 +148,8 @@ async fn NetworkTestDiagnostics::with_group(
 async fn reserve_udp_ports() -> (UInt16, UInt16) {
   let first = @socket.UdpServer(@socket.Addr::parse("127.0.0.1:0"))
   let second = @socket.UdpServer(@socket.Addr::parse("127.0.0.1:0"))
-  let first_port = first.addr.port().to_uint16()
-  let second_port = second.addr.port().to_uint16()
+  let first_port = first.local_addr().port
+  let second_port = second.local_addr().port
   first.close()
   second.close()
   (first_port, second_port)
@@ -158,7 +158,7 @@ async fn reserve_udp_ports() -> (UInt16, UInt16) {
 ///|
 async fn reserve_tcp_port() -> UInt16 {
   let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
-  let port = server.addr.port().to_uint16()
+  let port = server.local_addr().port
   server.close()
   port
 }

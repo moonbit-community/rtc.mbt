@@ -118,7 +118,7 @@ async fn send_interop_media(
 ///|
 async fn publish_file(path : String, contents : String) -> Unit {
   let temporary = path + ".tmp"
-  @fs.write_file(temporary, contents, create_mode=CreateOrTruncate)
+  @fs.write_text(temporary, contents, create_mode=CreateOrTruncate)
   @fs.rename(temporary, path)
 }
 
@@ -126,7 +126,7 @@ async fn publish_file(path : String, contents : String) -> Unit {
 async fn await_file(path : String, description : String) -> String {
   for attempt = 0; attempt < 3000; attempt = attempt + 1 {
     if @fs.exists(path) {
-      return @fs.read_file(path).text()
+      return @fs.read_text(path)
     }
     @async_runtime.sleep(10)
   }

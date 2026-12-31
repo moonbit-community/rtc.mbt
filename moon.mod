@@ -2,10 +2,6 @@ name = "moonbit-community/rtc"
 
 version = "0.0.1"
 
-import {
-  "moonbitlang/async@0.22.4",
-}
-
 readme = "README.mbt.md"
 
 repository = "https://github.com/moonbit-community/rtc.mbt"

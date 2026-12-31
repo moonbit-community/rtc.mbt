@@ -6,7 +6,6 @@ async fn gather_relay(
   server_address : @rtc.SocketAddress,
 ) -> @ice.IceCandidate {
   let server = @socket.Addr::parse(server_address.to_string())
-  let buffer : FixedArray[Byte] = FixedArray::make(65536, b'\x00')
   for attempt = 0; attempt < 12; attempt = attempt + 1 {
     let mut sent = false
     while peer.poll_datagram() is Some(datagram) {
@@ -14,17 +13,16 @@ async fn gather_relay(
         datagram.context.peer != server_address {
         fail("TURN gatherer emitted a datagram on an unexpected path")
       }
-      socket.sendto(datagram.payload, server)
+      socket.send(datagram.payload, server)
       sent = true
     }
     if !sent {
       fail("TURN gatherer stopped before publishing a relay candidate")
     }
-    let (length, source) = socket.recvfrom(buffer)
-    if source != server || length < 1 {
+    let (payload, source) = socket.recv(max_len=65536)
+    if source != server || payload.is_empty() {
       fail("coturn replied from an unexpected address")
     }
-    let payload = buffer.unsafe_reinterpret_as_bytes()[0:length].to_owned()
     let response = @stun.Message::decode(payload)
     match response.class() {
       ErrorResponse =>
@@ -116,11 +114,11 @@ async fn run(
   let answerer_socket = @socket.UdpServer(@socket.Addr::parse("127.0.0.1:0"))
   let offerer_local = @rtc.SocketAddress::new(
     address=loopback,
-    port=offerer_socket.addr.port().to_uint16(),
+    port=offerer_socket.local_addr().port,
   )
   let answerer_local = @rtc.SocketAddress::new(
     address=loopback,
-    port=answerer_socket.addr.port().to_uint16(),
+    port=answerer_socket.local_addr().port,
   )
   let turn_server = @rtc.IceServer::new(
     urls=["turn:" + server_address.to_string() + "?transport=udp"],

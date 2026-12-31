@@ -8,8 +8,8 @@ import {
   "moonbit-community/rtc/sdp",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
-  "moonbitlang/async" @async_runtime,
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async" @async_runtime,
+  "moonbitlang/core/async/fs",
 }
 
 supported_targets = "-all+native"

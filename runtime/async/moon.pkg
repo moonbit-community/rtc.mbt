@@ -1,8 +1,8 @@
 import {
   "moonbit-community/rtc",
-  "moonbitlang/async" @async_runtime,
-  "moonbitlang/async/socket",
-  "moonbitlang/async/tls",
+  "moonbitlang/core/async" @async_runtime,
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/tls",
 }
 
 import {
